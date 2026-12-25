@@ -3,10 +3,36 @@
     "title": "Brother in Deen",
     "description": "Learn to read Arabic and the Quran as a family, one short lesson at a time."
   },
-  "nav": { "switchTo": "Français", "switchLabel": "Passer en français" },
+  "nav": {
+    "switchTo": "Français",
+    "switchLabel": "Passer en français"
+  },
   "home": {
     "title": "Read the Quran, one letter at a time.",
     "intro": "Short lessons for the whole family. They start from English and always end with a real word from the Quran.",
-    "scene": "A family and a big brother, drawn without facial features, around an open book under an arch."
+    "scene": "A family and a big brother, drawn without facial features, around an open book under an arch.",
+    "kids": "I am a child",
+    "adults": "I am a teen or an adult",
+    "choose": "Try the pilot lesson"
+  },
+  "lesson": {
+    "title": "Pilot lesson: {word}",
+    "quit": "Leave the lesson",
+    "back": "Back",
+    "next": "Continue",
+    "start": "Start",
+    "step": "Step {current} of {total}",
+    "pilot": "Pilot version: the teacher's voice is coming soon.",
+    "wrong": "Not yet. Look closely and try another answer.",
+    "right": "Yes, that's it!",
+    "ready": "I'm ready, three seconds",
+    "answer": "It reads:",
+    "again": "Start again",
+    "home": "Back to home",
+    "slot": "{name}, reads {reading}"
+  },
+  "notFound": {
+    "title": "This page does not exist.",
+    "home": "Back to home"
   }
 }

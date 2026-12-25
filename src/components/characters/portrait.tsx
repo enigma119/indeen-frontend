@@ -10,8 +10,14 @@ export function Portrait({
   className?: string;
 }) {
   return (
-    <svg viewBox="-90 -246 180 210" className={className} aria-hidden="true">
-      <Person look={cast[name]} />
+    <svg viewBox="-110 -256 220 220" className={className} aria-hidden="true">
+      <clipPath id={`portrait-${name}`}>
+        <circle cy="-146" r="110" />
+      </clipPath>
+      <g clipPath={`url(#portrait-${name})`}>
+        <circle cy="-146" r="110" fill="#2b9a90" />
+        <Person look={cast[name]} />
+      </g>
     </svg>
   );
 }

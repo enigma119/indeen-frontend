@@ -11,6 +11,7 @@
   --color-coral: #d1431b;
   --color-coral-soft: #ffe6dc;
   --color-mist: #eef4fb;
+  --color-faded: #b7c3d1;
 
   --font-title: var(--font-baloo), ui-rounded, sans-serif;
   --font-body: var(--font-figtree), system-ui, sans-serif;
@@ -32,5 +33,38 @@
   ::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Une lettre qu'on montre ou qu'on touche grandit sans quitter sa place. */
+.word-letter {
+  transition: transform 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.word-letter[data-active] {
+  transform: scale(1.16);
+}
+
+@utility animate-drop {
+  animation: drop 480ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+}
+
+@utility animate-nudge {
+  animation: nudge 320ms ease-in-out;
+}
+
+@keyframes drop {
+  from {
+    transform: translateY(-4.5rem) scale(1.4);
+    opacity: 0;
+  }
+}
+
+@keyframes nudge {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
   }
 }
