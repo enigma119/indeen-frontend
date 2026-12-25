@@ -1,19 +1,40 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { speakArabic } from "@/lib/speech";
 
-export function ListenButton({ src, label }: { src: string; label: string }) {
+type Props = {
+  /** La voix du maître, ou null tant qu'elle n'est pas enregistrée. */
+  recording: string | null;
+  /** Ce que lit la voix de l'appareil en attendant. */
+  spoken: string;
+  label: string;
+  messages: { temporary: string; noVoice: string };
+};
+
+export function ListenButton({ recording, spoken, label, messages }: Props) {
   const audio = useRef<HTMLAudioElement>(null);
+  const [missing, setMissing] = useState(false);
+
+  // Chrome ne charge ses voix qu'après un premier appel.
+  useEffect(() => {
+    if (recording || !window.speechSynthesis) return;
+    window.speechSynthesis.getVoices();
+    return () => window.speechSynthesis.cancel();
+  }, [recording]);
 
   const play = () => {
-    if (!audio.current) return;
+    if (!audio.current) {
+      setMissing(!speakArabic(spoken));
+      return;
+    }
     audio.current.currentTime = 0;
     void audio.current.play();
   };
 
   return (
-    <>
-      <audio ref={audio} src={src} preload="auto" />
+    <div>
+      {recording && <audio ref={audio} src={recording} preload="auto" />}
       <button
         type="button"
         onClick={play}
@@ -31,6 +52,11 @@ export function ListenButton({ src, label }: { src: string; label: string }) {
         </svg>
         {label}
       </button>
-    </>
+      {!recording && (
+        <p role="status" className="mt-2">
+          {missing ? messages.noVoice : messages.temporary}
+        </p>
+      )}
+    </div>
   );
 }
