@@ -48,6 +48,31 @@ const ALPHABET = {
   ya: "يَد",
 };
 
+/** Les syllabes et les mots de deux lettres du module de lecture. */
+const READING = {
+  ba: "بَ",
+  bi: "بِ",
+  bu: "بُ",
+  sa: "سَ",
+  ni: "نِ",
+  mu: "مُ",
+  ki: "كِ",
+  da: "دَ",
+  lu: "لُ",
+  maa: "مَعَ",
+  laka: "لَكَ",
+  huwa: "هُوَ",
+  hiya: "هِيَ",
+  bika: "بِكَ",
+  lima: "لِمَ",
+  min: "مِنْ",
+  qul: "قُلْ",
+  hum: "هُمْ",
+  lam: "لَمْ",
+  hal: "هَلْ",
+  bal: "بَلْ",
+};
+
 const isMark = (char) => /\p{M}/u.test(char);
 
 const fontFile = await readFile("assets/fonts/ScheherazadeNew-Regular.ttf");
@@ -168,9 +193,14 @@ for (const [name, text] of Object.entries(WORDS)) {
   await save(name, shapeWord(text));
 }
 
-await save(
-  "alphabet",
-  Object.fromEntries(
-    Object.entries(ALPHABET).map(([id, text]) => [id, shapeWord(text)]),
-  ),
-);
+for (const [name, words] of Object.entries({
+  alphabet: ALPHABET,
+  reading: READING,
+})) {
+  await save(
+    name,
+    Object.fromEntries(
+      Object.entries(words).map(([id, text]) => [id, shapeWord(text)]),
+    ),
+  );
+}
