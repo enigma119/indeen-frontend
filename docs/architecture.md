@@ -10,6 +10,14 @@
 | Personnages     | Dessins SVG originaux, sans traits du visage    | Légers, nets à toutes les tailles, aucun droit à demander      |
 | Qualité         | ESLint, Prettier, Vitest, Playwright, CI GitHub | Chaque pull request est vérifiée avant la fusion               |
 
+## Les lettres animées
+
+Dans une page web, isoler une lettre arabe pour l'agrandir peut rompre sa liaison avec les voisines. On prépare donc chaque mot à l'avance : `npm run glyphs` met le mot en forme avec HarfBuzz, puis enregistre un tracé par lettre et par voyelle dans `src/content/glyphs`. L'application peut colorer ou agrandir une lettre, et le mot reste intact sur tous les appareils.
+
+Pour ajouter un mot : l'ajouter dans `scripts/build-glyphs.mjs`, puis lancer `npm run glyphs`. La police est Scheherazade New, sous licence libre OFL.
+
+Une leçon est un fichier de contenu dans `src/content/lessons`. Les textes existent en quatre versions : enfant et adulte, en français et en anglais. Les tests refusent une leçon incomplète.
+
 ## Prévu, pas encore installé
 
 | Besoin                     | Piste                                       | Quand                             |
