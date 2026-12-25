@@ -12,9 +12,11 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "glyphs": "node scripts/build-glyphs.mjs"
+    "glyphs": "node scripts/build-glyphs.mjs",
+    "voices": "node scripts/convert-voices.mjs"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
