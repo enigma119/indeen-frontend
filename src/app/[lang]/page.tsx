@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { FamilyScene } from "@/components/characters/family-scene";
-import { getDictionary } from "@/i18n/dictionaries";
+import { audiences } from "@/content/lessons/types";
+import { getDictionary, getLocale } from "@/i18n/dictionaries";
 
 export default async function HomePage() {
-  const { home } = await getDictionary();
+  const [{ home }, locale] = await Promise.all([getDictionary(), getLocale()]);
 
   return (
     <main className="flex flex-1 flex-col bg-night text-white">
@@ -14,6 +16,18 @@ export default async function HomePage() {
           <p className="mt-5 max-w-[34rem] text-lg text-white/85">
             {home.intro}
           </p>
+          <h2 className="mt-8 font-semibold text-white/85">{home.choose}</h2>
+          <div className="mt-3 flex flex-wrap gap-3">
+            {audiences.map((audience) => (
+              <Link
+                key={audience}
+                href={`/${locale}/lesson/kataba/${audience}`}
+                className="grid min-h-14 place-items-center rounded-full bg-sun px-6 text-lg font-bold text-ink hover:bg-white"
+              >
+                {home[audience]}
+              </Link>
+            ))}
+          </div>
         </div>
         <FamilyScene
           label={home.scene}

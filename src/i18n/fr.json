@@ -3,10 +3,36 @@
     "title": "Brother in Deen",
     "description": "Apprendre à lire l'arabe et le Coran, en famille, une courte leçon à la fois."
   },
-  "nav": { "switchTo": "English", "switchLabel": "Switch to English" },
+  "nav": {
+    "switchTo": "English",
+    "switchLabel": "Switch to English"
+  },
   "home": {
     "title": "Lis le Coran, une lettre à la fois.",
     "intro": "Des leçons courtes pour toute la famille, qui partent du français et finissent toujours par un vrai mot du Coran.",
-    "scene": "Une famille et un grand frère, dessinés sans traits du visage, autour d'un livre ouvert sous une arche."
+    "scene": "Une famille et un grand frère, dessinés sans traits du visage, autour d'un livre ouvert sous une arche.",
+    "kids": "Je suis un enfant",
+    "adults": "Je suis ado ou adulte",
+    "choose": "Essaie la leçon pilote"
+  },
+  "lesson": {
+    "title": "Leçon pilote : {word}",
+    "quit": "Quitter la leçon",
+    "back": "Retour",
+    "next": "Continuer",
+    "start": "Commencer",
+    "step": "Étape {current} sur {total}",
+    "pilot": "Version pilote : la voix du maître sera ajoutée bientôt.",
+    "wrong": "Pas encore. Regarde bien, et essaie une autre réponse.",
+    "right": "Oui, c'est ça !",
+    "ready": "Je suis prêt, trois secondes",
+    "answer": "Ça se lit :",
+    "again": "Recommencer",
+    "home": "Retour à l'accueil",
+    "slot": "{name}, se lit {reading}"
+  },
+  "notFound": {
+    "title": "Cette page n'existe pas.",
+    "home": "Retour à l'accueil"
   }
 }
