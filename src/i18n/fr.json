@@ -80,5 +80,19 @@
       "again": "Rejouer",
       "lesson": "Lire un premier mot"
     }
+  },
+  "record": {
+    "title": "Enregistrer les 28 lettres",
+    "intro": "Pour chaque lettre, dis son nom, attends une seconde, puis dis son son avec une fatha. Exemple : « Bâ… ba ».",
+    "tip": "Choisis une pièce calme et tiens le téléphone à une main de ta bouche.",
+    "private": "Rien n'est envoyé. Les voix restent sur cet appareil jusqu'à ce que tu les télécharges.",
+    "record": "Enregistrer {name}",
+    "stop": "Arrêter {name}",
+    "redo": "Refaire {name}",
+    "listen": "Écouter {name}",
+    "count": "{done} sur 28",
+    "download": "Télécharger les voix",
+    "denied": "Le micro est bloqué. Autorise-le dans les réglages du navigateur, puis réessaie.",
+    "unsupported": "Ce navigateur ne sait pas enregistrer. Essaie avec Chrome ou Safari à jour."
   }
 }

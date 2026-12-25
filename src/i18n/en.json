@@ -80,5 +80,19 @@
       "again": "Play again",
       "lesson": "Read a first word"
     }
+  },
+  "record": {
+    "title": "Record the 28 letters",
+    "intro": "For each letter, say its name, wait one second, then say its sound with a fatha. Example: “Ba… ba”.",
+    "tip": "Pick a quiet room and hold the phone a hand away from your mouth.",
+    "private": "Nothing is sent. The recordings stay on this device until you download them.",
+    "record": "Record {name}",
+    "stop": "Stop {name}",
+    "redo": "Record {name} again",
+    "listen": "Listen to {name}",
+    "count": "{done} of 28",
+    "download": "Download the recordings",
+    "denied": "The microphone is blocked. Allow it in the browser settings, then try again.",
+    "unsupported": "This browser cannot record. Try an up-to-date Chrome or Safari."
   }
 }

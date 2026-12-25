@@ -22,6 +22,13 @@ Une leçon est un fichier de contenu dans `src/content/lessons`. Les textes exis
 
 Les 28 lettres sont décrites dans `src/content/alphabet/letters.ts` : nom, son, endroit de la bouche et mot d'exemple. Le son d'une lettre apparaît sur sa fiche dès que son fichier est dans `public/audio/letters` et que la lettre est ajoutée à `recordings.ts`.
 
+### Ajouter la voix du maître
+
+1. Obtenir son accord écrit pour publier sa voix.
+2. Il ouvre `/fr/record` (page sans lien ni référencement), enregistre les lettres et télécharge `voix-lettres.zip`. Rien ne part vers un serveur.
+3. Décompresser l'archive, puis lancer `npm run voices -- <dossier>` : ffmpeg coupe les silences, égalise le volume et écrit les MP3 dans `public/audio/letters`.
+4. Écouter chaque fichier, puis ajouter les lettres à `recordings.ts`.
+
 ## Prévu, pas encore installé
 
 | Besoin                     | Piste                                       | Quand                             |
