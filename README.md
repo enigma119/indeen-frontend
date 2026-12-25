@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Brother in Deen
 
-## Getting Started
+Apprendre à lire l'arabe et le Coran, en famille, en partant du français ou de l'anglais.
 
-First, run the development server:
+Le projet est en phase pilote : on valide la pédagogie sur une leçon complète avant de construire la suite.
+
+## Démarrer
+
+Il faut Node.js 22 ou plus récent.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+L'application s'ouvre sur <http://localhost:3000> et choisit la langue selon le navigateur.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commandes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Commande            | Rôle                                         |
+| ------------------- | -------------------------------------------- |
+| `npm run dev`       | Lancer l'application en développement        |
+| `npm run lint`      | Vérifier les règles de code                  |
+| `npm run typecheck` | Vérifier les types                           |
+| `npm test`          | Tests unitaires                              |
+| `npm run build`     | Construire la version de production          |
+| `npm run test:e2e`  | Tests dans un vrai navigateur, après `build` |
+| `npm run format`    | Mettre le code en forme                      |
 
-## Learn More
+La première fois, installe le navigateur de test avec `npx playwright install chromium`.
 
-To learn more about Next.js, take a look at the following resources:
+## Travailler ensemble
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Une branche par sujet, par exemple `feat/lecon-pilote`.
+2. Des commits courts : `feat:`, `fix:`, `docs:`, `test:` ou `chore:`.
+3. Une pull request vers `main`. La CI doit être verte avant la fusion.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Les choix techniques sont expliqués dans [docs/architecture.md](docs/architecture.md).
 
-## Deploy on Vercel
+## L'ancien projet
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Le code d'Indeen (profils de maîtres, réservation, appels vidéo) est conservé dans la branche [`archive/indeen-mentorat`](https://github.com/enigma119/indeen-frontend/tree/archive/indeen-mentorat). On y reprendra ce qui sert à l'espace du maître.

@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "title": "Brother in Deen",
+    "description": "Learn to read Arabic and the Quran as a family, one short lesson at a time."
+  },
+  "nav": { "switchTo": "Français", "switchLabel": "Passer en français" },
+  "home": {
+    "title": "Read the Quran, one letter at a time.",
+    "intro": "Short lessons for the whole family. They start from English and always end with a real word from the Quran.",
+    "scene": "A family and a big brother, drawn without facial features, around an open book under an arch."
+  }
+}

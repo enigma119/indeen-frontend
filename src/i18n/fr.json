@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "title": "Brother in Deen",
+    "description": "Apprendre à lire l'arabe et le Coran, en famille, une courte leçon à la fois."
+  },
+  "nav": { "switchTo": "English", "switchLabel": "Switch to English" },
+  "home": {
+    "title": "Lis le Coran, une lettre à la fois.",
+    "intro": "Des leçons courtes pour toute la famille, qui partent du français et finissent toujours par un vrai mot du Coran.",
+    "scene": "Une famille et un grand frère, dessinés sans traits du visage, autour d'un livre ouvert sous une arche."
+  }
+}
