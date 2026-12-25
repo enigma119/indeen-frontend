@@ -14,7 +14,8 @@
     "kids": "Je suis un enfant",
     "adults": "Je suis ado ou adulte",
     "choose": "Puis lis ton premier mot",
-    "alphabet": "Commencer par l'alphabet"
+    "alphabet": "Commencer par l'alphabet",
+    "reading": "Lire avec deux lettres"
   },
   "lesson": {
     "title": "Leçon pilote : {word}",
@@ -81,7 +82,7 @@
       "done": "Tu reconnais les lettres de ce groupe, seules et attachées !",
       "nextGroup": "Groupe suivant",
       "again": "Rejouer",
-      "lesson": "Lire un premier mot"
+      "lesson": "Lire avec deux lettres"
     }
   },
   "record": {
@@ -97,5 +98,21 @@
     "download": "Télécharger les voix",
     "denied": "Le micro est bloqué. Autorise-le dans les réglages du navigateur, puis réessaie.",
     "unsupported": "Ce navigateur ne sait pas enregistrer. Essaie avec Chrome ou Safari à jour."
+  },
+  "reading": {
+    "title": "Lire avec deux lettres",
+    "intro": "Tu connais les lettres. Maintenant, ajoute les voyelles et lis tes premiers mots courts.",
+    "step": "Étape {number}",
+    "start": "Commencer",
+    "back": "Les étapes",
+    "listen": "Écouter",
+    "question": "Comment ça se lit ?",
+    "source": "Sourate {surah}, verset {verse}",
+    "next": "Continuer",
+    "finish": "Terminer",
+    "again": "Recommencer",
+    "nextStep": "Étape suivante",
+    "done": "Bravo, tu as fini cette étape !",
+    "allDone": "Bravo, tu lis des mots de deux lettres ! Continue avec un mot de trois lettres."
   }
 }

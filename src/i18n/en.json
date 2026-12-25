@@ -14,7 +14,8 @@
     "kids": "I am a child",
     "adults": "I am a teen or an adult",
     "choose": "Then read your first word",
-    "alphabet": "Start with the alphabet"
+    "alphabet": "Start with the alphabet",
+    "reading": "Read with two letters"
   },
   "lesson": {
     "title": "Pilot lesson: {word}",
@@ -81,7 +82,7 @@
       "done": "You can recognise the letters of this group, alone and joined!",
       "nextGroup": "Next group",
       "again": "Play again",
-      "lesson": "Read a first word"
+      "lesson": "Read with two letters"
     }
   },
   "record": {
@@ -97,5 +98,21 @@
     "download": "Download the recordings",
     "denied": "The microphone is blocked. Allow it in the browser settings, then try again.",
     "unsupported": "This browser cannot record. Try an up-to-date Chrome or Safari."
+  },
+  "reading": {
+    "title": "Read with two letters",
+    "intro": "You know the letters. Now add the vowels and read your first short words.",
+    "step": "Step {number}",
+    "start": "Start",
+    "back": "All steps",
+    "listen": "Listen",
+    "question": "How do you read this?",
+    "source": "Surah {surah}, verse {verse}",
+    "next": "Continue",
+    "finish": "Finish",
+    "again": "Start again",
+    "nextStep": "Next step",
+    "done": "Well done, you finished this step!",
+    "allDone": "Well done, you can read two-letter words! Now try a word with three letters."
   }
 }

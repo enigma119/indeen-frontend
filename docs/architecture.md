@@ -29,6 +29,10 @@ Les 28 lettres sont décrites dans `src/content/alphabet/letters.ts` : nom, son,
 3. Décompresser l'archive, puis lancer `npm run voices -- <dossier>` : ffmpeg coupe les silences, égalise le volume et écrit les MP3 dans `public/audio/letters`.
 4. Écouter chaque fichier, puis ajouter les lettres à `recordings.ts`.
 
+## La lecture à deux lettres
+
+Les trois étapes (voyelles, deux lettres, soukoun) sont dans `src/content/reading/steps.ts`. Chaque mot existe dans le Coran et porte la référence d'un verset. Il est montré seul, dans l'orthographe courante.
+
 ## Prévu, pas encore installé
 
 | Besoin                     | Piste                                       | Quand                             |
@@ -44,5 +48,5 @@ Supabase est déjà utilisé dans l'ancien projet Indeen, ce qui facilitera la r
 
 - Le texte du Coran n'est jamais modifié. Les couleurs sont un affichage, pas un changement du texte.
 - Aucun livre, vidéo ou dessin d'un tiers dans ce dépôt sans accord écrit. Le dépôt est public.
-- La prononciation s'enseigne avec la voix d'un maître, avec son accord. En attendant, les lettres sont lues par la voix arabe de l'appareil, annoncée comme automatique. Aucune voix de synthèse ne lit le Coran.
+- La prononciation s'enseigne avec la voix d'un maître, avec son accord. En attendant, les lettres, les syllabes et les mots isolés sont lus par la voix arabe de l'appareil, annoncée comme automatique. Aucune voix de synthèse ne récite un verset.
 - Pour un enfant de moins de 14 ans, le compte est créé par un parent.
