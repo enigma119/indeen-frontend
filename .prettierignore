@@ -1,0 +1,10 @@
+.next
+node_modules
+package-lock.json
+public
+assets
+AGENTS.md
+src/content/glyphs
+test-results
+playwright-report
+next-env.d.ts
