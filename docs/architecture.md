@@ -44,5 +44,5 @@ Supabase est déjà utilisé dans l'ancien projet Indeen, ce qui facilitera la r
 
 - Le texte du Coran n'est jamais modifié. Les couleurs sont un affichage, pas un changement du texte.
 - Aucun livre, vidéo ou dessin d'un tiers dans ce dépôt sans accord écrit. Le dépôt est public.
-- Aucune voix de synthèse pour enseigner la prononciation : seulement celle d'un maître, avec son accord.
+- La prononciation s'enseigne avec la voix d'un maître, avec son accord. En attendant, les lettres sont lues par la voix arabe de l'appareil, annoncée comme automatique. Aucune voix de synthèse ne lit le Coran.
 - Pour un enfant de moins de 14 ans, le compte est créé par un parent.

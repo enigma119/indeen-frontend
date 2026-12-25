@@ -53,7 +53,10 @@
     "inWord": "In a word from the Quran",
     "heavy": "Heavy letter",
     "listen": "Listen to {name}",
-    "voiceSoon": "The teacher's voice is coming soon.",
+    "voice": {
+      "temporary": "Automatic voice from your device, until the teacher's voice is ready.",
+      "noVoice": "This device has no Arabic voice. Try on a phone, or with the Edge browser on a computer."
+    },
     "previous": "Previous letter",
     "next": "Next letter",
     "diagram": "Side view of the mouth and throat. The dot shows: {zone}.",

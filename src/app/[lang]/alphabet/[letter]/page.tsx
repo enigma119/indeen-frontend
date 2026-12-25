@@ -6,6 +6,7 @@ import { MouthDiagram } from "@/components/alphabet/mouth-diagram";
 import { WordArt } from "@/components/lesson/word-art";
 import { getLetter, groups, letters } from "@/content/alphabet/letters";
 import { recordingOf } from "@/content/alphabet/recordings";
+import { spokenText } from "@/content/alphabet/spoken";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { format, typeset } from "@/i18n/format";
 import { formOf, indexInWord } from "@/lib/alphabet";
@@ -38,7 +39,6 @@ export default async function LetterPage({ params }: Props) {
   ]);
   const name = letter.name[locale];
   const zone = alphabet.zones[letter.zone];
-  const recording = recordingOf(letter.id);
   const highlighted = indexInWord(letter);
   const position = letters.indexOf(letter);
   const previous = letters.at(position - 1);
@@ -76,14 +76,13 @@ export default async function LetterPage({ params }: Props) {
                 {typeset(letter.sound[locale], locale)}
               </p>
               <div className="mt-5">
-                {recording ? (
-                  <ListenButton
-                    src={recording}
-                    label={format(alphabet.listen, { name })}
-                  />
-                ) : (
-                  <p className="text-white/80">{alphabet.voiceSoon}</p>
-                )}
+                <ListenButton
+                  key={letter.id}
+                  recording={recordingOf(letter.id)}
+                  spoken={spokenText(letter)}
+                  label={format(alphabet.listen, { name })}
+                  messages={alphabet.voice}
+                />
               </div>
             </div>
           </div>

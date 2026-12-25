@@ -53,7 +53,10 @@
     "inWord": "Dans un mot du Coran",
     "heavy": "Lettre lourde",
     "listen": "Écouter {name}",
-    "voiceSoon": "La voix du maître sera ajoutée bientôt.",
+    "voice": {
+      "temporary": "Voix automatique de ton appareil, en attendant celle du maître.",
+      "noVoice": "Cet appareil n'a pas de voix arabe. Essaie sur un téléphone, ou avec le navigateur Edge sur ordinateur."
+    },
     "previous": "Lettre d'avant",
     "next": "Lettre suivante",
     "diagram": "Coupe de la bouche et de la gorge. Le point indique : {zone}.",
