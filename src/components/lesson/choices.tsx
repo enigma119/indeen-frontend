@@ -28,9 +28,7 @@ export function Choices({
 
   return (
     <div>
-      <div
-        className={`mx-auto grid max-w-md gap-3 ${arabic ? "grid-cols-4" : "grid-cols-3"}`}
-      >
+      <div className="mx-auto flex max-w-md flex-wrap justify-center gap-3">
         {options.map((option) => {
           const wasTried = tried.includes(option);
           const state = !wasTried
@@ -47,8 +45,8 @@ export function Choices({
               onClick={() => choose(option)}
               className={`min-h-20 rounded-2xl border-2 px-2 transition-colors ${state} ${
                 arabic
-                  ? "font-arabic text-5xl leading-[5rem]"
-                  : "font-title text-2xl font-bold"
+                  ? "w-[4.75rem] pb-4 font-arabic text-5xl leading-[4.1rem]"
+                  : "min-w-24 flex-1 font-title text-2xl font-bold"
               }`}
             >
               {option}

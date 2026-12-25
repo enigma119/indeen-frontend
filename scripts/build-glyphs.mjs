@@ -16,6 +16,38 @@ const WORDS = {
   kitab: "كِتَاب",
 };
 
+/** Un mot du Coran par lettre de l'alphabet, réunis dans un seul fichier. */
+const ALPHABET = {
+  alif: "أَحَد",
+  ba: "بَيْت",
+  ta: "تِين",
+  tha: "ثَمَر",
+  jim: "جَبَل",
+  hha: "حَمْد",
+  kha: "خَيْر",
+  dal: "دِين",
+  dhal: "ذِكْر",
+  ra: "رَبّ",
+  zay: "زَيْتُون",
+  sin: "سَمَاء",
+  shin: "شَمْس",
+  sad: "صَبْر",
+  dad: "أَرْض",
+  tta: "صِرَاط",
+  zza: "ظِلّ",
+  ayn: "عِلْم",
+  ghayn: "غَيْب",
+  fa: "فَجْر",
+  qaf: "قَلْب",
+  kaf: "كِتَاب",
+  lam: "لَيْل",
+  mim: "مَاء",
+  nun: "نُور",
+  ha: "نَهَر",
+  waw: "يَوْم",
+  ya: "يَد",
+};
+
 const isMark = (char) => /\p{M}/u.test(char);
 
 const fontFile = await readFile("assets/fonts/ScheherazadeNew-Regular.ttf");
@@ -86,18 +118,24 @@ function shapeWord(text) {
   });
 
   let letterIndex = -1;
-  const signs = [...text].map((char, cluster) => {
+  const signs = [];
+  [...text].forEach((char, cluster) => {
     if (!isMark(char)) letterIndex += 1;
     const part = parts.get(cluster);
-    if (!part) throw new Error(`Aucun tracé pour ${char} dans ${text}`);
+    if (!part) {
+      // La police fond parfois une voyelle avec la hamza ou la chadda voisine.
+      if (!isMark(char)) throw new Error(`Aucun tracé pour ${char} : ${text}`);
+      signs.at(-1).char += char;
+      return;
+    }
     const { minX, maxX, minY, maxY } = part.bounds;
-    return {
+    signs.push({
       char,
       kind: isMark(char) ? "mark" : "letter",
       letterIndex,
       center: [Math.round((minX + maxX) / 2), Math.round((minY + maxY) / 2)],
       d: part.d,
-    };
+    });
   });
 
   const margin = 160;
@@ -120,8 +158,19 @@ function mergeBounds(a, b) {
   };
 }
 
-for (const [name, text] of Object.entries(WORDS)) {
+async function save(name, content) {
   const output = `src/content/glyphs/${name}.json`;
-  await writeFile(output, JSON.stringify(shapeWord(text), null, 2) + "\n");
-  console.log(`${text} → ${output}`);
+  await writeFile(output, JSON.stringify(content, null, 2) + "\n");
+  console.log(output);
 }
+
+for (const [name, text] of Object.entries(WORDS)) {
+  await save(name, shapeWord(text));
+}
+
+await save(
+  "alphabet",
+  Object.fromEntries(
+    Object.entries(ALPHABET).map(([id, text]) => [id, shapeWord(text)]),
+  ),
+);

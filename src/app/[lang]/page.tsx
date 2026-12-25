@@ -16,13 +16,19 @@ export default async function HomePage() {
           <p className="mt-5 max-w-[34rem] text-lg text-white/85">
             {home.intro}
           </p>
+          <Link
+            href={`/${locale}/alphabet`}
+            className="mt-7 inline-grid min-h-14 place-items-center rounded-full bg-sun px-7 text-lg font-bold text-ink hover:bg-white"
+          >
+            {home.alphabet}
+          </Link>
           <h2 className="mt-8 font-semibold text-white/85">{home.choose}</h2>
           <div className="mt-3 flex flex-wrap gap-3">
             {audiences.map((audience) => (
               <Link
                 key={audience}
                 href={`/${locale}/lesson/kataba/${audience}`}
-                className="grid min-h-14 place-items-center rounded-full bg-sun px-6 text-lg font-bold text-ink hover:bg-white"
+                className="grid min-h-12 place-items-center rounded-full border-2 border-white/45 px-5 font-bold hover:bg-white/10"
               >
                 {home[audience]}
               </Link>

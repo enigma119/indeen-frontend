@@ -13,7 +13,8 @@
     "scene": "Une famille et un grand frère, dessinés sans traits du visage, autour d'un livre ouvert sous une arche.",
     "kids": "Je suis un enfant",
     "adults": "Je suis ado ou adulte",
-    "choose": "Essaie la leçon pilote"
+    "choose": "Puis lis ton premier mot",
+    "alphabet": "Commencer par l'alphabet"
   },
   "lesson": {
     "title": "Leçon pilote : {word}",
@@ -34,5 +35,50 @@
   "notFound": {
     "title": "Cette page n'existe pas.",
     "home": "Retour à l'accueil"
+  },
+  "alphabet": {
+    "title": "L'alphabet",
+    "intro": "28 lettres, par petits groupes. Touche une lettre pour voir comment elle se prononce et comment elle s'écrit.",
+    "group": "Groupe {number}",
+    "play": "Jouer avec ce groupe",
+    "open": "{name}, voir la fiche",
+    "back": "Tout l'alphabet",
+    "where": "D'où vient le son",
+    "write": "Comment elle s'écrit",
+    "start": "Au début",
+    "middle": "Au milieu",
+    "end": "À la fin",
+    "alone": "Seule",
+    "noJoin": "Cette lettre ne se lie jamais à la suivante.",
+    "inWord": "Dans un mot du Coran",
+    "heavy": "Lettre lourde",
+    "listen": "Écouter {name}",
+    "voiceSoon": "La voix du maître sera ajoutée bientôt.",
+    "previous": "Lettre d'avant",
+    "next": "Lettre suivante",
+    "diagram": "Coupe de la bouche et de la gorge. Le point indique : {zone}.",
+    "zones": {
+      "deepThroat": "le fond de la gorge",
+      "midThroat": "le milieu de la gorge",
+      "topThroat": "le haut de la gorge",
+      "tongueBack": "le fond de la langue",
+      "tongueMiddle": "le milieu de la langue",
+      "tongueSide": "le côté de la langue",
+      "tongueTip": "le bout de la langue, derrière les dents du haut",
+      "tongueTeeth": "le bout de la langue, près des dents du bas",
+      "betweenTeeth": "le bout de la langue, entre les dents",
+      "lips": "les lèvres"
+    },
+    "game": {
+      "title": "Jeu du groupe {number}",
+      "name": "Touche {name}.",
+      "form": "Quelle lettre se cache dans cette forme ?",
+      "next": "Continuer",
+      "finish": "Terminer",
+      "done": "Tu reconnais les lettres de ce groupe, seules et attachées !",
+      "nextGroup": "Groupe suivant",
+      "again": "Rejouer",
+      "lesson": "Lire un premier mot"
+    }
   }
 }

@@ -18,6 +18,10 @@ Pour ajouter un mot : l'ajouter dans `scripts/build-glyphs.mjs`, puis lancer `np
 
 Une leçon est un fichier de contenu dans `src/content/lessons`. Les textes existent en quatre versions : enfant et adulte, en français et en anglais. Les tests refusent une leçon incomplète.
 
+## L'alphabet et les voix
+
+Les 28 lettres sont décrites dans `src/content/alphabet/letters.ts` : nom, son, endroit de la bouche et mot d'exemple. Le son d'une lettre apparaît sur sa fiche dès que son fichier est dans `public/audio/letters` et que la lettre est ajoutée à `recordings.ts`.
+
 ## Prévu, pas encore installé
 
 | Besoin                     | Piste                                       | Quand                             |
