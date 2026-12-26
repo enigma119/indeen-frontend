@@ -73,7 +73,7 @@ test("une leçon se lit sur une page, avec un professeur", async ({ page }) => {
   await expect(kataba.getByText("kataba")).toBeVisible();
 
   await page.getByRole("switch", { name: "Lecture en dessous" }).click();
-  await page.getByRole("switch", { name: "Voix de l'appareil" }).click();
+  await page.getByRole("switch", { name: "Voix" }).click();
   await expect(kataba.getByText("kataba")).toBeHidden();
 
   // La case touchée s'affiche en grand, avec son sens et son verset.
@@ -170,4 +170,39 @@ test("une leçon inconnue est introuvable", async ({ page }) => {
     await page.goto(`/fr/reading/${path}`);
     await expect(page.getByText("Cette page n'existe pas.")).toBeVisible();
   }
+});
+
+test("l'appareil lit une syllabe, jamais un mot entier", async ({ page }) => {
+  await page.addInitScript(() => {
+    const spoken: string[] = [];
+    Object.assign(window, {
+      spoken,
+      SpeechSynthesisUtterance: class {
+        constructor(public text: string) {}
+      },
+    });
+    Object.defineProperty(window, "speechSynthesis", {
+      value: {
+        getVoices: () => [{ lang: "ar-SA" }],
+        cancel: () => {},
+        speak: ({ text }: { text: string }) => spoken.push(text),
+      },
+    });
+  });
+  await page.goto("/fr/reading/fatha/1");
+  const status = page.getByRole("status");
+  await page
+    .getByRole("region", { name: "Lis les mots" })
+    .getByRole("button", { name: "كَتَبَ" })
+    .click();
+  await expect(status).toContainText("La voix du maître arrive bientôt");
+  await page
+    .locator('section[aria-labelledby="letters"]')
+    .getByRole("button")
+    .nth(1)
+    .click();
+  await expect(status).toContainText("Voix automatique");
+  expect(
+    await page.evaluate(() => (window as never as { spoken: string[] }).spoken),
+  ).toEqual(["بَ"]);
 });

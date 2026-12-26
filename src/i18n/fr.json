@@ -56,7 +56,8 @@
     "listen": "Écouter {name}",
     "voice": {
       "temporary": "Voix automatique de ton appareil, en attendant celle du maître.",
-      "noVoice": "Cet appareil n'a pas de voix arabe. Essaie sur un téléphone, ou avec le navigateur Edge sur ordinateur."
+      "noVoice": "Cet appareil n'a pas de voix arabe. Essaie sur un téléphone, ou avec le navigateur Edge sur ordinateur.",
+      "soon": "La voix du maître arrive bientôt pour les mots. Lis à voix haute, avec toutes les voyelles."
     },
     "previous": "Lettre d'avant",
     "next": "Lettre suivante",
@@ -86,18 +87,37 @@
     }
   },
   "record": {
-    "title": "Enregistrer les 28 lettres",
-    "intro": "Pour chaque lettre, dis son nom, attends une seconde, puis dis son son avec une fatha. Exemple : « Bâ… ba ».",
+    "title": "Enregistrer la voix du maître",
+    "intro": "Appuie sur le rond pour commencer, puis sur le carré pour finir. Prononce toujours la dernière voyelle : « kataba », pas « katab ».",
     "tip": "Choisis une pièce calme et tiens le téléphone à une main de ta bouche.",
     "private": "Rien n'est envoyé. Les voix restent sur cet appareil jusqu'à ce que tu les télécharges.",
     "record": "Enregistrer {name}",
     "stop": "Arrêter {name}",
     "redo": "Refaire {name}",
     "listen": "Écouter {name}",
-    "count": "{done} sur 28",
+    "count": "{done} sur {total}",
     "download": "Télécharger les voix",
     "denied": "Le micro est bloqué. Autorise-le dans les réglages du navigateur, puis réessaie.",
-    "unsupported": "Ce navigateur ne sait pas enregistrer. Essaie avec Chrome ou Safari à jour."
+    "unsupported": "Ce navigateur ne sait pas enregistrer. Essaie avec Chrome ou Safari à jour.",
+    "split": "Tu peux le faire en plusieurs fois. Télécharge tes voix avant de fermer la page, sinon elles sont perdues.",
+    "parts": {
+      "letters": {
+        "title": "Les 28 lettres",
+        "hint": "Dis le nom de la lettre, attends une seconde, puis dis son son avec une fatha. Exemple : « Bâ… ba »."
+      },
+      "syllables": {
+        "title": "Les syllabes",
+        "hint": "Dis seulement le son, court. Exemple : « ba », puis « bi »."
+      },
+      "words": {
+        "title": "Les mots des leçons",
+        "hint": "Lis chaque mot en entier, lentement, avec toutes ses voyelles."
+      },
+      "combinations": {
+        "title": "Les combinaisons",
+        "hint": "À faire en dernier, si tu as le temps. Lis les lettres ensemble, sans pause : ce sont les cases d'entraînement des leçons."
+      }
+    }
   },
   "reading": {
     "title": "Apprendre à lire",
@@ -143,10 +163,10 @@
       "buildHint": "Chaque case ajoute une lettre, de droite à gauche.",
       "read": "Lis les mots",
       "readHint": "Lis chaque mot en entier. Si tu bloques, touche-le.",
-      "pageHint": "Lis à voix haute, de droite à gauche. Touche une case pour l'agrandir et l'entendre.",
-      "classHint": "Avec un professeur : partage ton écran, coupe la voix de l'appareil et touche la case à lire.",
+      "pageHint": "Lis à voix haute, de droite à gauche. Touche une case pour l'agrandir. Les lettres seules ont déjà leur son.",
+      "classHint": "Avec un professeur : partage ton écran, coupe la voix et touche la case à lire.",
       "showReading": "Lecture en dessous",
-      "deviceVoice": "Voix de l'appareil",
+      "playVoice": "Voix",
       "source": "Sourate {surah}, verset {verse}",
       "test": "Me tester",
       "testTitle": "Test de la leçon {number}",

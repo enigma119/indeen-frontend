@@ -5,7 +5,7 @@ import type { LessonSection } from "@/content/reading/lessons";
 import type { Locale } from "@/i18n/config";
 import { typeset } from "@/i18n/format";
 import { markTone } from "./mark-tone";
-import { SoundTile, useVoice, VoiceNote } from "./sound";
+import { SoundTile, useVoice, VoiceNote, type VoiceMessages } from "./sound";
 
 type Props = {
   sections: LessonSection[];
@@ -13,17 +13,17 @@ type Props = {
   messages: {
     tap: string;
     later: string;
-    voice: { temporary: string; noVoice: string };
+    voice: VoiceMessages;
   };
 };
 
 /** La leçon : une explication à la fois, avec des cases à toucher pour écouter. */
 export function LessonSections({ sections, locale, messages }: Props) {
-  const { missing, say } = useVoice();
+  const { source, say } = useVoice();
 
   return (
     <>
-      <VoiceNote missing={missing} messages={messages.voice}>
+      <VoiceNote source={source} messages={messages.voice}>
         {messages.tap}
       </VoiceNote>
       <div className="mt-6 grid gap-5">

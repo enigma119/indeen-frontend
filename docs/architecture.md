@@ -25,9 +25,11 @@ Les 28 lettres sont décrites dans `src/content/alphabet/letters.ts` : nom, son,
 ### Ajouter la voix du maître
 
 1. Obtenir son accord écrit pour publier sa voix.
-2. Il ouvre `/fr/record` (page sans lien ni référencement), enregistre les lettres et télécharge `voix-lettres.zip`. Rien ne part vers un serveur.
-3. Décompresser l'archive, puis lancer `npm run voices -- <dossier>` : ffmpeg coupe les silences, égalise le volume et écrit les MP3 dans `public/audio/letters`.
-4. Écouter chaque fichier, puis ajouter les lettres à `recordings.ts`.
+2. Il ouvre `/fr/record` (page sans lien ni référencement), enregistre les lettres, les syllabes, les mots et les combinaisons, puis télécharge `voix.zip`, en une ou plusieurs fois. Rien ne part vers un serveur.
+3. Décompresser l'archive, puis lancer `npm run voices -- <dossier>` : ffmpeg coupe les silences, égalise le volume et écrit les MP3 dans `public/audio/letters` pour les lettres, et dans `public/audio/reading` pour le reste.
+4. Écouter chaque fichier, puis ajouter les lettres à `recordings.ts`. Les autres sons seront branchés dans les leçons quand ils existeront.
+
+La liste des sons à enregistrer suit les leçons toute seule : voir `src/content/record.ts`.
 
 ## Le parcours de lecture
 
@@ -37,6 +39,7 @@ Le parcours suit un syllabus en étapes : un seul signe à la fois, puis des com
 - Une leçon tient sur une seule page, comme dans un livre : on la lit seul, ou avec un professeur qui partage son écran. Le test est à part et facultatif.
 - Les mots sont choisis par nous dans le Coran, pas repris d'un manuel. Les textes, l'ordre des lettres et la mise en page sont aussi les nôtres.
 - Chaque mot existe dans le Coran et porte la référence d'un verset. Il est montré seul, dans l'orthographe courante.
+- L'appareil ne lit que les syllabes seules : il avale souvent la dernière voyelle d'un mot. Les mots et les combinaisons attendent la voix du maître.
 - Les leçons finies et les réponses ratées sont gardées dans le navigateur (`localStorage`), en attendant les comptes.
 
 ## Prévu, pas encore installé
@@ -54,5 +57,5 @@ Supabase est déjà utilisé dans l'ancien projet Indeen, ce qui facilitera la r
 
 - Le texte du Coran n'est jamais modifié. Les couleurs sont un affichage, pas un changement du texte.
 - Aucun livre, vidéo ou dessin d'un tiers dans ce dépôt sans accord écrit. Le dépôt est public.
-- La prononciation s'enseigne avec la voix d'un maître, avec son accord. En attendant, les lettres, les syllabes et les mots isolés sont lus par la voix arabe de l'appareil, annoncée comme automatique. Aucune voix de synthèse ne récite un verset.
+- La prononciation s'enseigne avec la voix d'un maître, avec son accord. En attendant, les lettres et les syllabes seules sont lues par la voix arabe de l'appareil, annoncée comme automatique. Aucune voix de synthèse ne récite un verset.
 - Pour un enfant de moins de 14 ans, le compte est créé par un parent.

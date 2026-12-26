@@ -2,30 +2,50 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import type { Example } from "@/content/reading/lessons";
+import { syllablesOf } from "@/content/reading/helpers";
 import type { Locale } from "@/i18n/config";
 import { speakArabic } from "@/lib/speech";
 
-export type VoiceMessages = { temporary: string; noVoice: string };
+export type VoiceMessages = {
+  temporary: string;
+  noVoice: string;
+  soon: string;
+};
 
+/** Ce qu'on explique sous le son : voix de l'appareil, aucune, ou pas encore. */
+export type VoiceSource = keyof VoiceMessages;
+
+/**
+ * L'appareil avale souvent la dernière voyelle : « katab » pour « kataba ».
+ * Il ne lit donc que les syllabes seules. Le reste attend la voix du maître.
+ */
 export function useVoice() {
-  const [missing, setMissing] = useState(false);
+  const [source, setSource] = useState<VoiceSource>("temporary");
 
   // Chrome ne charge ses voix qu'après un premier appel.
   useEffect(() => {
     window.speechSynthesis?.getVoices();
-    return () => window.speechSynthesis?.cancel();
+    return stop;
   }, []);
 
-  return { missing, say: (text: string) => setMissing(!speakArabic(text)) };
+  const say = (text: string) => {
+    stop();
+    if (syllablesOf(text).length > 1) setSource("soon");
+    else setSource(speakArabic(text) ? "temporary" : "noVoice");
+  };
+
+  return { source, say, stop };
 }
+
+const stop = () => window.speechSynthesis?.cancel();
 
 /** Sans voix arabe, l'explication reste visible même en bas de la page. */
 export function VoiceNote({
-  missing,
+  source,
   messages,
   children,
 }: {
-  missing: boolean;
+  source: VoiceSource;
   messages: VoiceMessages;
   children: ReactNode;
 }) {
@@ -33,16 +53,16 @@ export function VoiceNote({
     <p
       role="status"
       className={
-        missing
+        source === "noVoice"
           ? "sticky top-2 z-10 mt-2 rounded-2xl bg-ink p-4 text-lg text-white"
           : "mt-2 text-lg"
       }
     >
-      {missing ? (
+      {source === "noVoice" ? (
         messages.noVoice
       ) : (
         <>
-          {children} {messages.temporary}
+          {children} {messages[source]}
         </>
       )}
     </p>
