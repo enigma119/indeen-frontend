@@ -68,7 +68,7 @@ export default async function LetterGamePage({ params }: Props) {
               href={
                 nextGroup
                   ? `/${locale}/alphabet/${nextGroup[0]}`
-                  : `/${locale}/lesson/kataba/adults`
+                  : `/${locale}/reading`
               }
               className="grid min-h-14 place-items-center rounded-full bg-night px-7 text-lg font-bold text-white hover:bg-night-deep"
             >

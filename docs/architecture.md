@@ -29,6 +29,16 @@ Les 28 lettres sont décrites dans `src/content/alphabet/letters.ts` : nom, son,
 3. Décompresser l'archive, puis lancer `npm run voices -- <dossier>` : ffmpeg coupe les silences, égalise le volume et écrit les MP3 dans `public/audio/letters`.
 4. Écouter chaque fichier, puis ajouter les lettres à `recordings.ts`.
 
+## Le parcours de lecture
+
+Le parcours suit un syllabus en étapes : un seul signe à la fois, puis des combinaisons, puis de vrais mots du Coran. Chaque étape a son fichier dans `src/content/reading` : `fatha.ts`, `kasra.ts`. `stages.ts` donne leur ordre.
+
+- Une leçon ne déclare que ses nouvelles lettres et ses mots. `src/lib/reading.ts` en déduit la page, le test et les révisions. Un test refuse un mot qui contient une lettre pas encore apprise.
+- Une leçon tient sur une seule page, comme dans un livre : on la lit seul, ou avec un professeur qui partage son écran. Le test est à part et facultatif.
+- Les mots sont choisis par nous dans le Coran, pas repris d'un manuel. Les textes, l'ordre des lettres et la mise en page sont aussi les nôtres.
+- Chaque mot existe dans le Coran et porte la référence d'un verset. Il est montré seul, dans l'orthographe courante.
+- Les leçons finies et les réponses ratées sont gardées dans le navigateur (`localStorage`), en attendant les comptes.
+
 ## Prévu, pas encore installé
 
 | Besoin                     | Piste                                       | Quand                             |
@@ -44,5 +54,5 @@ Supabase est déjà utilisé dans l'ancien projet Indeen, ce qui facilitera la r
 
 - Le texte du Coran n'est jamais modifié. Les couleurs sont un affichage, pas un changement du texte.
 - Aucun livre, vidéo ou dessin d'un tiers dans ce dépôt sans accord écrit. Le dépôt est public.
-- La prononciation s'enseigne avec la voix d'un maître, avec son accord. En attendant, les lettres sont lues par la voix arabe de l'appareil, annoncée comme automatique. Aucune voix de synthèse ne lit le Coran.
+- La prononciation s'enseigne avec la voix d'un maître, avec son accord. En attendant, les lettres, les syllabes et les mots isolés sont lus par la voix arabe de l'appareil, annoncée comme automatique. Aucune voix de synthèse ne récite un verset.
 - Pour un enfant de moins de 14 ans, le compte est créé par un parent.

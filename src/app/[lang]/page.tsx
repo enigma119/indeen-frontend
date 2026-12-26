@@ -22,6 +22,12 @@ export default async function HomePage() {
           >
             {home.alphabet}
           </Link>
+          <Link
+            href={`/${locale}/reading`}
+            className="mt-3 grid min-h-12 w-fit place-items-center rounded-full border-2 border-white/45 px-5 font-bold hover:bg-white/10"
+          >
+            {home.reading}
+          </Link>
           <h2 className="mt-8 font-semibold text-white/85">{home.choose}</h2>
           <div className="mt-3 flex flex-wrap gap-3">
             {audiences.map((audience) => (

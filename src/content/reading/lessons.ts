@@ -1,0 +1,185 @@
+import type { Localized } from "@/i18n/config";
+import { letters } from "../alphabet/letters";
+import type { GlyphWord } from "../lessons/types";
+import {
+  pair,
+  readingOf,
+  signGlyph,
+  sound,
+  syllable,
+  type Text,
+  type Vowel,
+} from "./helpers";
+
+/** Une case à toucher : ce qui est écrit et comment on le lit. */
+export type Example = { text: string; reading: Localized; heavy?: boolean };
+
+export type LessonSection = {
+  id: string;
+  title: Localized;
+  /** Le signe montré en grand, en couleur. */
+  glyph?: GlyphWord;
+  text: Localized[];
+  examples?: Example[];
+  /** Un signe présenté maintenant, mais appris dans un prochain module. */
+  later?: boolean;
+};
+
+/** Les 28 lettres avec une même voyelle. */
+const allLetters = (vowel: Vowel): Example[] =>
+  letters.map(({ id, heavy }) => {
+    const text = syllable(id, vowel);
+    return { text, reading: readingOf(text), heavy };
+  });
+
+const example = (text: string, reading: string): Example => ({
+  text,
+  reading: sound(reading),
+});
+
+const texts = (...lines: Text[]) => lines.map(pair);
+
+export const signsLesson: LessonSection[] = [
+  {
+    id: "why",
+    title: pair(["À quoi servent ces signes ?", "What are these signs for?"]),
+    text: texts(
+      [
+        "Une lettre arabe seule est une consonne : ب se dit « b », sans voyelle. Un petit signe posé au-dessus ou en dessous donne la voyelle.",
+        "An Arabic letter alone is a consonant: ب is just “b”, with no vowel. A small sign above or below it gives the vowel.",
+      ],
+      [
+        "La lettre ne change pas. Regarde le signe : c'est lui qui change le son.",
+        "The letter does not change. Look at the sign: it is what changes the sound.",
+      ],
+    ),
+    examples: [example("بَ", "ba"), example("بِ", "bi"), example("بُ", "bu")],
+  },
+  {
+    id: "short",
+    title: pair(["Les voyelles courtes", "The short vowels"]),
+    text: texts(
+      [
+        "Il y en a trois : la fatha « a », la kasra « i » et la damma « ou ». Elles durent un temps, très court.",
+        "There are three: the fatha “a”, the kasra “i” and the damma “u”. They last one very short beat.",
+      ],
+      [
+        "Tu les apprends une par une, en commençant par la fatha.",
+        "You will learn them one by one, starting with the fatha.",
+      ],
+    ),
+  },
+  {
+    id: "sukun",
+    title: pair(["Le soukoun", "The sukun"]),
+    glyph: signGlyph("b"),
+    later: true,
+    text: texts([
+      "Ce petit rond veut dire : pas de voyelle. On s'arrête sur la lettre.",
+      "This small circle means: no vowel. You stop on the letter.",
+    ]),
+  },
+  {
+    id: "long",
+    title: pair(["Les voyelles longues", "The long vowels"]),
+    glyph: signGlyph("baa"),
+    later: true,
+    text: texts([
+      "Une lettre ajoutée après la voyelle l'allonge : Alif pour « â », Yâ pour « î », Wâw pour « oû ». On tient le son deux temps.",
+      "A letter added after the vowel stretches it: Alif for “ā”, Ya for “ī”, Waw for “ū”. You hold the sound for two beats.",
+    ]),
+    examples: [
+      { text: "بَا", reading: pair(["bâ", "bā"]) },
+      { text: "بِي", reading: pair(["bî", "bī"]) },
+      { text: "بُو", reading: pair(["boû", "bū"]) },
+    ],
+  },
+  {
+    id: "tanwin",
+    title: pair(["Le tanwin", "The tanwin"]),
+    glyph: signGlyph("ban"),
+    later: true,
+    text: texts([
+      "Le signe est doublé, à la fin d'un mot. On ajoute le son « n » : « an », « in », « oun ».",
+      "The sign is doubled, at the end of a word. You add an “n” sound: “an”, “in”, “un”.",
+    ]),
+    examples: [example("بًا", "ban"), example("بٍ", "bin"), example("بٌ", "bun")],
+  },
+  {
+    id: "shadda",
+    title: pair(["La chadda", "The shadda"]),
+    glyph: signGlyph("bba"),
+    later: true,
+    text: texts([
+      "Ce signe double la lettre : on appuie dessus, puis on dit sa voyelle.",
+      "This sign doubles the letter: press on it, then say its vowel.",
+    ]),
+    examples: [example("بَّ", "bba")],
+  },
+];
+
+export const fathaIntro: LessonSection[] = [
+  {
+    id: "fatha",
+    title: pair(["La fatha : « a »", "The fatha: “a”"]),
+    glyph: signGlyph("ba"),
+    text: texts(
+      [
+        "Un petit trait penché, au-dessus de la lettre. Ouvre la bouche et dis « a », très court.",
+        "A small slanted stroke, above the letter. Open your mouth and say “a”, very short.",
+      ],
+      [
+        "Avec les lettres lourdes, en orange, le « a » devient plus grave.",
+        "With the heavy letters, in orange, the “a” gets deeper.",
+      ],
+    ),
+    examples: allLetters("a"),
+  },
+];
+
+export const kasraIntro: LessonSection[] = [
+  {
+    id: "kasra",
+    title: pair(["La kasra : « i »", "The kasra: “i”"]),
+    glyph: signGlyph("bi"),
+    text: texts(
+      [
+        "Le même petit trait que la fatha, mais sous la lettre. Étire les lèvres et dis « i », très court.",
+        "The same small stroke as the fatha, but below the letter. Stretch your lips and say “i”, very short.",
+      ],
+      [
+        "Avec l'Alif, la hamza descend aussi sous la lettre : إِ.",
+        "With the Alif, the hamza also moves below the letter: إِ.",
+      ],
+      [
+        "Les lettres lourdes, en orange, restent lourdes, mais moins qu'avec la fatha.",
+        "The heavy letters, in orange, stay heavy, but less than with the fatha.",
+      ],
+    ),
+    examples: allLetters("i"),
+  },
+];
+
+/** Retrouver un signe à partir de son nom. */
+export const signQuestions = [
+  {
+    id: "kasra",
+    prompt: pair(["Touche la kasra.", "Tap the kasra."]),
+    answer: "بِ",
+  },
+  {
+    id: "damma",
+    prompt: pair(["Touche la damma.", "Tap the damma."]),
+    answer: "بُ",
+  },
+  {
+    id: "sukun",
+    prompt: pair(["Touche le soukoun.", "Tap the sukun."]),
+    answer: "بْ",
+  },
+  {
+    id: "fatha",
+    prompt: pair(["Touche la fatha.", "Tap the fatha."]),
+    answer: "بَ",
+  },
+];

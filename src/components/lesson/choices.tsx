@@ -6,8 +6,11 @@ type Props = {
   options: string[];
   answer: string;
   arabic?: boolean;
+  /** Plus serré, quand plusieurs questions partagent la page. */
+  compact?: boolean;
   messages: { right: string; wrong: string };
-  onSolved: () => void;
+  /** Appelé avec true si la première réponse était la bonne. */
+  onSolved: (firstTry: boolean) => void;
 };
 
 /** Un choix sans pénalité : on réessaie jusqu'à trouver. */
@@ -15,6 +18,7 @@ export function Choices({
   options,
   answer,
   arabic,
+  compact,
   messages,
   onSolved,
 }: Props) {
@@ -23,7 +27,7 @@ export function Choices({
 
   const choose = (option: string) => {
     setTried([...tried, option]);
-    if (option === answer) onSolved();
+    if (option === answer) onSolved(tried.length === 0);
   };
 
   return (
@@ -43,10 +47,10 @@ export function Choices({
               lang={arabic ? "ar" : undefined}
               disabled={wasTried || solved}
               onClick={() => choose(option)}
-              className={`min-h-20 rounded-2xl border-2 px-2 transition-colors ${state} ${
+              className={`${compact ? "min-h-14" : "min-h-20"} rounded-2xl border-2 px-2 transition-colors ${state} ${
                 arabic
                   ? "w-[4.75rem] pb-4 font-arabic text-5xl leading-[4.1rem]"
-                  : "min-w-24 flex-1 font-title text-2xl font-bold"
+                  : `${compact ? "min-w-fit text-lg" : "min-w-24 text-2xl"} flex-1 font-title font-bold`
               }`}
             >
               {option}

@@ -48,6 +48,9 @@ const ALPHABET = {
   ya: "يَد",
 };
 
+/** Les signes présentés avant la lecture. */
+const SIGNS = { ba: "بَ", bi: "بِ", b: "بْ", baa: "بَا", ban: "بًا", bba: "بَّ" };
+
 const isMark = (char) => /\p{M}/u.test(char);
 
 const fontFile = await readFile("assets/fonts/ScheherazadeNew-Regular.ttf");
@@ -168,9 +171,14 @@ for (const [name, text] of Object.entries(WORDS)) {
   await save(name, shapeWord(text));
 }
 
-await save(
-  "alphabet",
-  Object.fromEntries(
-    Object.entries(ALPHABET).map(([id, text]) => [id, shapeWord(text)]),
-  ),
-);
+for (const [name, words] of Object.entries({
+  alphabet: ALPHABET,
+  signs: SIGNS,
+})) {
+  await save(
+    name,
+    Object.fromEntries(
+      Object.entries(words).map(([id, text]) => [id, shapeWord(text)]),
+    ),
+  );
+}

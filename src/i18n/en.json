@@ -14,7 +14,8 @@
     "kids": "I am a child",
     "adults": "I am a teen or an adult",
     "choose": "Then read your first word",
-    "alphabet": "Start with the alphabet"
+    "alphabet": "Start with the alphabet",
+    "reading": "Learn to read"
   },
   "lesson": {
     "title": "Pilot lesson: {word}",
@@ -81,7 +82,7 @@
       "done": "You can recognise the letters of this group, alone and joined!",
       "nextGroup": "Next group",
       "again": "Play again",
-      "lesson": "Read a first word"
+      "lesson": "Learn to read"
     }
   },
   "record": {
@@ -97,5 +98,66 @@
     "download": "Download the recordings",
     "denied": "The microphone is blocked. Allow it in the browser settings, then try again.",
     "unsupported": "This browser cannot record. Try an up-to-date Chrome or Safari."
+  },
+  "reading": {
+    "title": "Learn to read",
+    "intro": "You learn one sign at a time, then put sounds together until you read real words from the Quran.",
+    "back": "The path",
+    "begin": "To begin",
+    "stage": "Stage {number}",
+    "lesson": "Lesson {number}",
+    "lessonDone": "Lesson finished",
+    "next": "Continue",
+    "finish": "Finish",
+    "again": "Start again",
+    "learn": "Learn",
+    "practice": "Practise",
+    "signsDone": "Well done, you know the signs! We start with the fatha.",
+    "startStage": "Start the fatha",
+    "firstLesson": "Start lesson 1",
+    "later": "For later",
+    "soon": "What comes next",
+    "soonList": [
+      "The damma",
+      "Review of the three vowels",
+      "The long vowels",
+      "The tanwin",
+      "The sukun",
+      "The shadda",
+      "The article ال",
+      "The verses"
+    ],
+    "tap": "Tap a box to hear it.",
+    "score": "{right} out of {total} right the first time.",
+    "well": "Well done! You can move on to the next lesson.",
+    "retry": "Do this lesson once more before moving on: it will be easier.",
+    "nextLesson": "Next lesson",
+    "saved": "Your progress stays on this device.",
+    "page": {
+      "letters": "The letters",
+      "combine": "Two by two",
+      "new": "The new letters together",
+      "known": "With the letters you already know",
+      "pairs": "Compare the two sounds, then read them together",
+      "build": "Build the words",
+      "buildHint": "Each box adds one letter, from right to left.",
+      "read": "Read the words",
+      "readHint": "Read each whole word. If you are stuck, tap it.",
+      "pageHint": "Read out loud, from right to left. Tap a box to enlarge it and hear it.",
+      "classHint": "With a teacher: share your screen, turn off the device voice and tap the box to read.",
+      "showReading": "Reading underneath",
+      "deviceVoice": "Device voice",
+      "source": "Surah {surah}, verse {verse}",
+      "test": "Test myself",
+      "testTitle": "Lesson {number} test",
+      "testHint": "Read each word out loud, then choose the right reading.",
+      "review": "Review",
+      "backToLesson": "Read the lesson again"
+    },
+    "nextStage": "Next stage"
+  },
+  "signs": {
+    "title": "The types of vowels",
+    "summary": "Fatha, kasra, damma, sukun: what are these small signs for?"
   }
 }
