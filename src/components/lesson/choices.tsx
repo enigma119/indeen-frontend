@@ -7,7 +7,8 @@ type Props = {
   answer: string;
   arabic?: boolean;
   messages: { right: string; wrong: string };
-  onSolved: () => void;
+  /** Appelé avec true si la première réponse était la bonne. */
+  onSolved: (firstTry: boolean) => void;
 };
 
 /** Un choix sans pénalité : on réessaie jusqu'à trouver. */
@@ -23,7 +24,7 @@ export function Choices({
 
   const choose = (option: string) => {
     setTried([...tried, option]);
-    if (option === answer) onSolved();
+    if (option === answer) onSolved(tried.length === 0);
   };
 
   return (

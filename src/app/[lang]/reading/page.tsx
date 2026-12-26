@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { readingSteps } from "@/content/reading/steps";
+import { LessonList } from "@/components/reading/lesson-list";
+import { getLetter } from "@/content/alphabet/letters";
+import { fathaLessons } from "@/content/reading/fatha";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { format, typeset } from "@/i18n/format";
 
@@ -9,11 +11,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${reading.title} | ${meta.title}` };
 }
 
+const card = "rounded-3xl bg-white p-5 sm:p-6";
+const heading = "font-title text-3xl leading-tight font-bold";
+const button =
+  "mt-4 inline-grid min-h-12 place-items-center rounded-full bg-night px-6 font-bold text-white hover:bg-night-deep";
+
 export default async function ReadingPage() {
-  const [{ reading }, locale] = await Promise.all([
+  const [{ reading, signs }, locale] = await Promise.all([
     getDictionary(),
     getLocale(),
   ]);
+  const stage = (number: number) => format(reading.stage, { number });
 
   return (
     <main className="flex-1 bg-mist">
@@ -22,52 +30,59 @@ export default async function ReadingPage() {
           {reading.title}
         </h1>
         <p className="mt-2 max-w-[38rem] text-lg">{reading.intro}</p>
-        <ol className="mt-8 grid gap-4">
-          {readingSteps.map(({ id, sample, title, summary }, index) => (
-            <li key={id}>
-              <section
-                aria-labelledby={id}
-                className="flex gap-4 rounded-3xl bg-white p-4 sm:gap-6 sm:p-5"
-              >
-                <span
-                  lang="ar"
-                  aria-hidden="true"
-                  className="w-24 shrink-0 self-start rounded-2xl bg-sun-soft pb-3 text-center font-arabic text-5xl leading-[5rem]"
-                >
-                  {sample}
-                </span>
-                <div>
-                  <p className="font-semibold text-lagoon">
-                    {format(reading.step, { number: index + 1 })}
-                  </p>
-                  <h2
-                    id={id}
-                    className="font-title text-2xl leading-tight font-bold"
-                  >
-                    {title[locale]}
-                  </h2>
-                  <p className="mt-1">{typeset(summary[locale], locale)}</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Link
-                      href={`/${locale}/reading/${id}`}
-                      aria-describedby={id}
-                      className="grid min-h-11 place-items-center rounded-full bg-night px-5 font-bold text-white hover:bg-night-deep"
-                    >
-                      {reading.learn}
-                    </Link>
-                    <Link
-                      href={`/${locale}/reading/${id}/practice`}
-                      aria-describedby={id}
-                      className="grid min-h-11 place-items-center rounded-full border-2 border-ink/20 px-4 font-bold hover:border-lagoon"
-                    >
-                      {reading.practice}
-                    </Link>
-                  </div>
-                </div>
-              </section>
-            </li>
-          ))}
-        </ol>
+        <p className="mt-1 text-ink/70">{reading.saved}</p>
+
+        <div className="mt-8 grid gap-5">
+          <section aria-labelledby="signs" className={card}>
+            <p className="font-semibold text-lagoon">{reading.begin}</p>
+            <h2 id="signs" className={heading}>
+              {signs.title}
+            </h2>
+            <p className="mt-1 text-lg">{typeset(signs.summary, locale)}</p>
+            <Link href={`/${locale}/reading/signs`} className={button}>
+              {reading.learn}
+            </Link>
+          </section>
+
+          <section aria-labelledby="fatha" className={card}>
+            <p className="font-semibold text-lagoon">{stage(1)}</p>
+            <h2 id="fatha" className={heading}>
+              {reading.fatha}
+            </h2>
+            <p className="mt-1 text-lg">
+              {typeset(reading.fathaSummary, locale)}
+            </p>
+            <Link href={`/${locale}/reading/fatha`} className={button}>
+              {reading.discover}
+            </Link>
+            <LessonList
+              doneLabel={reading.lessonDone}
+              lessons={fathaLessons.map(({ title, newLetters }, index) => ({
+                id: `fatha-${index + 1}`,
+                href: `/${locale}/reading/fatha/${index + 1}`,
+                label: format(reading.lesson, { number: index + 1 }),
+                title: title[locale],
+                letters: newLetters.map((id) => getLetter(id)?.char).join(" "),
+              }))}
+            />
+          </section>
+
+          <section aria-labelledby="soon" className="px-5 sm:px-6">
+            <h2 id="soon" className="font-title text-2xl font-bold">
+              {reading.soon}
+            </h2>
+            <ol className="mt-2 grid gap-1 text-lg sm:grid-cols-2">
+              {reading.soonList.map((title, index) => (
+                <li key={title}>
+                  <span className="font-semibold text-lagoon">
+                    {stage(index + 2)}
+                  </span>{" "}
+                  {title}
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
       </div>
     </main>
   );

@@ -15,7 +15,7 @@
     "adults": "Je suis ado ou adulte",
     "choose": "Puis lis ton premier mot",
     "alphabet": "Commencer par l'alphabet",
-    "reading": "Les voyelles et la lecture"
+    "reading": "Apprendre à lire"
   },
   "lesson": {
     "title": "Leçon pilote : {word}",
@@ -82,7 +82,7 @@
       "done": "Tu reconnais les lettres de ce groupe, seules et attachées !",
       "nextGroup": "Groupe suivant",
       "again": "Rejouer",
-      "lesson": "Apprendre les voyelles"
+      "lesson": "Apprendre à lire"
     }
   },
   "record": {
@@ -100,24 +100,65 @@
     "unsupported": "Ce navigateur ne sait pas enregistrer. Essaie avec Chrome ou Safari à jour."
   },
   "reading": {
-    "title": "Les voyelles et la lecture",
-    "intro": "D'abord la leçon, ensuite l'entraînement. Avance dans l'ordre, une leçon à la fois.",
-    "step": "Leçon {number}",
-    "back": "Les leçons",
-    "listen": "Écouter",
-    "question": "Comment ça se lit ?",
-    "source": "Sourate {surah}, verset {verse}",
+    "title": "Apprendre à lire",
+    "intro": "On apprend un seul signe à la fois, puis on l'assemble jusqu'à lire de vrais mots du Coran.",
+    "back": "Le parcours",
+    "begin": "Pour commencer",
+    "stage": "Étape {number}",
+    "fatha": "La fatha",
+    "fathaSummary": "Le son « a », de la première lettre aux mots de quatre lettres.",
+    "discover": "La fatha sur les 28 lettres",
+    "lesson": "Leçon {number}",
+    "lessonDone": "Leçon terminée",
     "next": "Continuer",
     "finish": "Terminer",
     "again": "Recommencer",
-    "nextStep": "Leçon suivante",
-    "done": "Bravo, tu as fini cette leçon !",
-    "allDone": "Bravo, tu lis des mots de deux lettres ! Continue avec un mot de trois lettres.",
-    "lesson": "Voir la leçon",
     "learn": "Apprendre",
     "practice": "S'entraîner",
-    "practiceTitle": "Entraînement : {title}",
+    "signsDone": "Bravo, tu connais les signes ! On commence par la fatha.",
+    "startStage": "Commencer la fatha",
+    "firstLesson": "Commencer la leçon 1",
+    "later": "Pour plus tard",
+    "soon": "La suite du parcours",
+    "soonList": [
+      "La kasra",
+      "La damma",
+      "Révision des trois voyelles",
+      "Les voyelles longues",
+      "Le tanwin",
+      "Le soukoun",
+      "La chadda",
+      "L'article ال",
+      "Les versets"
+    ],
     "tap": "Touche une case pour l'entendre.",
-    "later": "Pour plus tard"
+    "phases": {
+      "listen": "Écoute et répète",
+      "combine": "Combine deux lettres",
+      "build": "Construis le mot",
+      "read": "Lis sans aide",
+      "review": "Révise"
+    },
+    "listenHint": "Touche chaque lettre, écoute, puis répète à voix haute.",
+    "pairsHint": "Compare les deux sons de chaque paire. À droite le son léger, à gauche son voisin.",
+    "firstLetter": "Choisis la première lettre, puis lis chaque case.",
+    "withNew": "Les nouvelles lettres entre elles",
+    "withKnown": "Avec les lettres déjà apprises",
+    "addLetter": "Ajouter la lettre suivante",
+    "readAloud": "Lis à voix haute, puis choisis.",
+    "find": "Touche « {reading} ».",
+    "split": "Découper le mot",
+    "listen": "Écouter",
+    "source": "Sourate {surah}, verset {verse}",
+    "score": "{right} sur {total} du premier coup.",
+    "well": "Bravo ! Tu peux passer à la leçon suivante.",
+    "retry": "Refais la leçon une fois avant de continuer : ce sera plus facile.",
+    "nextLesson": "Leçon suivante",
+    "saved": "Ta progression reste sur cet appareil.",
+    "stageDone": "Bravo, tu lis des mots de quatre lettres avec la fatha !"
+  },
+  "signs": {
+    "title": "Les types de voyelles",
+    "summary": "Fatha, kasra, damma, soukoun : à quoi servent ces petits signes ?"
   }
 }

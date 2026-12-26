@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { WordArt } from "@/components/lesson/word-art";
-import type { Example, LessonSection } from "@/content/reading/lessons";
+import type { LessonSection } from "@/content/reading/lessons";
 import type { Locale } from "@/i18n/config";
 import { typeset } from "@/i18n/format";
-import { speakArabic } from "@/lib/speech";
 import { markTone } from "./mark-tone";
+import { SoundTile, useVoice, VoiceNote } from "./sound";
 
 type Props = {
   sections: LessonSection[];
@@ -20,37 +19,15 @@ type Props = {
 
 /** La leçon : une explication à la fois, avec des cases à toucher pour écouter. */
 export function LessonSections({ sections, locale, messages }: Props) {
-  const [missing, setMissing] = useState(false);
-
-  // Chrome ne charge ses voix qu'après un premier appel.
-  useEffect(() => {
-    window.speechSynthesis?.getVoices();
-    return () => window.speechSynthesis?.cancel();
-  }, []);
-
-  const tile = (example: Example) => (
-    <Tile
-      example={example}
-      locale={locale}
-      onPlay={() => setMissing(!speakArabic(example.text))}
-    />
-  );
+  const { missing, say } = useVoice();
 
   return (
     <>
-      {/* Sans voix arabe, le message reste visible même en bas de la leçon. */}
-      <p
-        role="status"
-        className={`mt-2 max-w-[38rem] text-lg ${
-          missing ? "sticky top-2 z-10 rounded-2xl bg-ink p-4 text-white" : ""
-        }`}
-      >
-        {missing
-          ? messages.voice.noVoice
-          : `${messages.tap} ${messages.voice.temporary}`}
-      </p>
+      <VoiceNote missing={missing} messages={messages.voice}>
+        {messages.tap}
+      </VoiceNote>
       <div className="mt-6 grid gap-5">
-        {sections.map(({ id, title, glyph, text, examples, sums, later }) => (
+        {sections.map(({ id, title, glyph, text, examples, later }) => (
           <section
             key={id}
             aria-labelledby={id}
@@ -83,19 +60,6 @@ export function LessonSections({ sections, locale, messages }: Props) {
                 />
               )}
             </div>
-            {sums?.map(({ parts, result }) => (
-              <div
-                key={result.text}
-                dir="rtl"
-                className="mt-4 flex items-center justify-center gap-2 font-title text-2xl font-bold"
-              >
-                {tile(parts[0])}
-                <span aria-hidden="true">+</span>
-                {tile(parts[1])}
-                <span aria-hidden="true">=</span>
-                {tile(result)}
-              </div>
-            ))}
             {examples && (
               <ul
                 dir="rtl"
@@ -106,7 +70,9 @@ export function LessonSections({ sections, locale, messages }: Props) {
                 }`}
               >
                 {examples.map((example) => (
-                  <li key={example.text}>{tile(example)}</li>
+                  <li key={example.text}>
+                    <SoundTile example={example} locale={locale} onPlay={say} />
+                  </li>
                 ))}
               </ul>
             )}
@@ -114,36 +80,5 @@ export function LessonSections({ sections, locale, messages }: Props) {
         ))}
       </div>
     </>
-  );
-}
-
-function Tile({
-  example: { text, reading, heavy },
-  locale,
-  onPlay,
-}: {
-  example: Example;
-  locale: Locale;
-  onPlay: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onPlay}
-      className={`flex w-full min-w-[4.5rem] flex-col items-center rounded-2xl pb-2 transition-colors hover:bg-lagoon hover:text-white ${
-        heavy ? "bg-sun-soft" : "bg-lagoon-soft"
-      }`}
-    >
-      <span
-        lang="ar"
-        dir="rtl"
-        className="h-20 pt-1.5 font-arabic text-4xl leading-[4.4rem] font-normal"
-      >
-        {text}
-      </span>
-      <span dir="ltr" className="font-title text-xl leading-none font-bold">
-        {reading[locale]}
-      </span>
-    </button>
   );
 }

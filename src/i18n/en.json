@@ -15,7 +15,7 @@
     "adults": "I am a teen or an adult",
     "choose": "Then read your first word",
     "alphabet": "Start with the alphabet",
-    "reading": "Vowels and reading"
+    "reading": "Learn to read"
   },
   "lesson": {
     "title": "Pilot lesson: {word}",
@@ -82,7 +82,7 @@
       "done": "You can recognise the letters of this group, alone and joined!",
       "nextGroup": "Next group",
       "again": "Play again",
-      "lesson": "Learn the vowels"
+      "lesson": "Learn to read"
     }
   },
   "record": {
@@ -100,24 +100,65 @@
     "unsupported": "This browser cannot record. Try an up-to-date Chrome or Safari."
   },
   "reading": {
-    "title": "Vowels and reading",
-    "intro": "First the lesson, then the practice. Go in order, one lesson at a time.",
-    "step": "Lesson {number}",
-    "back": "Lessons",
-    "listen": "Listen",
-    "question": "How do you read this?",
-    "source": "Surah {surah}, verse {verse}",
+    "title": "Learn to read",
+    "intro": "You learn one sign at a time, then put sounds together until you read real words from the Quran.",
+    "back": "The path",
+    "begin": "To begin",
+    "stage": "Stage {number}",
+    "fatha": "The fatha",
+    "fathaSummary": "The sound “a”, from the first letter to four-letter words.",
+    "discover": "The fatha on all 28 letters",
+    "lesson": "Lesson {number}",
+    "lessonDone": "Lesson finished",
     "next": "Continue",
     "finish": "Finish",
     "again": "Start again",
-    "nextStep": "Next lesson",
-    "done": "Well done, you finished this lesson!",
-    "allDone": "Well done, you can read two-letter words! Now try a word with three letters.",
-    "lesson": "See the lesson",
     "learn": "Learn",
     "practice": "Practise",
-    "practiceTitle": "Practice: {title}",
+    "signsDone": "Well done, you know the signs! We start with the fatha.",
+    "startStage": "Start the fatha",
+    "firstLesson": "Start lesson 1",
+    "later": "For later",
+    "soon": "What comes next",
+    "soonList": [
+      "The kasra",
+      "The damma",
+      "Review of the three vowels",
+      "The long vowels",
+      "The tanwin",
+      "The sukun",
+      "The shadda",
+      "The article ال",
+      "The verses"
+    ],
     "tap": "Tap a box to hear it.",
-    "later": "For later"
+    "phases": {
+      "listen": "Listen and repeat",
+      "combine": "Combine two letters",
+      "build": "Build the word",
+      "read": "Read without help",
+      "review": "Review"
+    },
+    "listenHint": "Tap each letter, listen, then repeat out loud.",
+    "pairsHint": "Compare the two sounds of each pair. The light sound is on the right, its neighbour on the left.",
+    "firstLetter": "Choose the first letter, then read each box.",
+    "withNew": "The new letters together",
+    "withKnown": "With the letters you already know",
+    "addLetter": "Add the next letter",
+    "readAloud": "Read out loud, then choose.",
+    "find": "Tap “{reading}”.",
+    "split": "Split the word",
+    "listen": "Listen",
+    "source": "Surah {surah}, verse {verse}",
+    "score": "{right} out of {total} right the first time.",
+    "well": "Well done! You can move on to the next lesson.",
+    "retry": "Do this lesson once more before moving on: it will be easier.",
+    "nextLesson": "Next lesson",
+    "saved": "Your progress stays on this device.",
+    "stageDone": "Well done, you can read four-letter words with the fatha!"
+  },
+  "signs": {
+    "title": "The types of vowels",
+    "summary": "Fatha, kasra, damma, sukun: what are these small signs for?"
   }
 }

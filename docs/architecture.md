@@ -29,9 +29,13 @@ Les 28 lettres sont décrites dans `src/content/alphabet/letters.ts` : nom, son,
 3. Décompresser l'archive, puis lancer `npm run voices -- <dossier>` : ffmpeg coupe les silences, égalise le volume et écrit les MP3 dans `public/audio/letters`.
 4. Écouter chaque fichier, puis ajouter les lettres à `recordings.ts`.
 
-## Les voyelles et la lecture
+## Le parcours de lecture
 
-Chaque étape commence par une leçon (`src/content/reading/lessons.ts`), suivie d'un entraînement (`src/content/reading/steps.ts`). L'ordre est : les types de signes, les trois voyelles, deux lettres ensemble, le soukoun. Chaque mot existe dans le Coran et porte la référence d'un verset. Il est montré seul, dans l'orthographe courante.
+Le parcours suit un syllabus en étapes : un seul signe à la fois, puis des combinaisons, puis de vrais mots du Coran. Les leçons de la fatha sont dans `src/content/reading/fatha.ts`.
+
+- Une leçon ne déclare que ses nouvelles lettres et ses mots. `src/lib/reading.ts` en déduit les combinaisons, les questions et les révisions. Un test refuse un mot qui contient une lettre pas encore apprise.
+- Chaque mot existe dans le Coran et porte la référence d'un verset. Il est montré seul, dans l'orthographe courante.
+- Les leçons finies et les réponses ratées sont gardées dans le navigateur (`localStorage`), en attendant les comptes.
 
 ## Prévu, pas encore installé
 
