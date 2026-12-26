@@ -24,7 +24,7 @@ type PageMessages = {
   pageHint: string;
   classHint: string;
   showReading: string;
-  deviceVoice: string;
+  playVoice: string;
   source: string;
   test: string;
 };
@@ -68,7 +68,7 @@ export function LessonPageView({
   testHref,
   next,
 }: Props) {
-  const { missing, say } = useVoice();
+  const { source, say, stop } = useVoice();
   const [showReading, setShowReading] = useState(true);
   const [voiceOn, setVoiceOn] = useState(true);
   const [selected, setSelected] = useState<Cell | null>(null);
@@ -126,8 +126,11 @@ export function LessonPageView({
         />
         <Toggle
           on={voiceOn}
-          onChange={setVoiceOn}
-          label={messages.deviceVoice}
+          onChange={(on) => {
+            setVoiceOn(on);
+            stop();
+          }}
+          label={messages.playVoice}
         />
       </div>
 
@@ -260,9 +263,7 @@ export function LessonPageView({
                 </p>
               )}
               {voiceOn && (
-                <p className="text-sm text-ink/70">
-                  {missing ? messages.voice.noVoice : messages.voice.temporary}
-                </p>
+                <p className="text-sm text-ink/70">{messages.voice[source]}</p>
               )}
             </div>
             <ArabicText

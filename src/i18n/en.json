@@ -56,7 +56,8 @@
     "listen": "Listen to {name}",
     "voice": {
       "temporary": "Automatic voice from your device, until the teacher's voice is ready.",
-      "noVoice": "This device has no Arabic voice. Try on a phone, or with the Edge browser on a computer."
+      "noVoice": "This device has no Arabic voice. Try on a phone, or with the Edge browser on a computer.",
+      "recorded": "Recorded voice: Quran.com (Quran Foundation)."
     },
     "previous": "Previous letter",
     "next": "Next letter",
@@ -86,18 +87,37 @@
     }
   },
   "record": {
-    "title": "Record the 28 letters",
-    "intro": "For each letter, say its name, wait one second, then say its sound with a fatha. Example: “Ba… ba”.",
+    "title": "Record the teacher's voice",
+    "intro": "Press the circle to start, then the square to finish. Always pronounce the last vowel: “kataba”, not “katab”.",
     "tip": "Pick a quiet room and hold the phone a hand away from your mouth.",
     "private": "Nothing is sent. The recordings stay on this device until you download them.",
     "record": "Record {name}",
     "stop": "Stop {name}",
     "redo": "Record {name} again",
     "listen": "Listen to {name}",
-    "count": "{done} of 28",
+    "count": "{done} of {total}",
     "download": "Download the recordings",
     "denied": "The microphone is blocked. Allow it in the browser settings, then try again.",
-    "unsupported": "This browser cannot record. Try an up-to-date Chrome or Safari."
+    "unsupported": "This browser cannot record. Try an up-to-date Chrome or Safari.",
+    "split": "You can do it in several sittings. Download your recordings before you close the page, or they are lost.",
+    "parts": {
+      "letters": {
+        "title": "The 28 letters",
+        "hint": "Say the letter's name, wait one second, then say its sound with a fatha. Example: “Ba… ba”."
+      },
+      "syllables": {
+        "title": "The syllables",
+        "hint": "Say only the sound, kept short. Example: “ba”, then “bi”."
+      },
+      "words": {
+        "title": "The lesson words",
+        "hint": "Read each word in full, slowly, with all its vowels."
+      },
+      "combinations": {
+        "title": "The combinations",
+        "hint": "Leave these for last, if you have time. Read the letters together, without a pause: these are the practice boxes in the lessons."
+      }
+    }
   },
   "reading": {
     "title": "Learn to read",
@@ -144,9 +164,9 @@
       "read": "Read the words",
       "readHint": "Read each whole word. If you are stuck, tap it.",
       "pageHint": "Read out loud, from right to left. Tap a box to enlarge it and hear it.",
-      "classHint": "With a teacher: share your screen, turn off the device voice and tap the box to read.",
+      "classHint": "With a teacher: share your screen, turn off the voice and tap the box to read.",
       "showReading": "Reading underneath",
-      "deviceVoice": "Device voice",
+      "playVoice": "Voice",
       "source": "Surah {surah}, verse {verse}",
       "test": "Test myself",
       "testTitle": "Lesson {number} test",

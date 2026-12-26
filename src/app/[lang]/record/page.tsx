@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { VoiceRecorder } from "@/components/record/voice-recorder";
-import { letters } from "@/content/alphabet/letters";
+import { recordItems } from "@/content/record";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { typeset } from "@/i18n/format";
 
@@ -25,13 +25,14 @@ export default async function RecordPage() {
         <div className="mt-3 grid max-w-[38rem] gap-2 text-lg">
           <p>{typeset(record.intro, locale)}</p>
           <p>{record.tip}</p>
+          <p>{record.split}</p>
           <p className="font-semibold">{record.private}</p>
         </div>
         <VoiceRecorder
-          letters={letters.map(({ id, char, name }) => ({
+          parts={recordItems(locale).map(({ id, items }) => ({
             id,
-            char,
-            name: name[locale],
+            items,
+            ...record.parts[id],
           }))}
           messages={record}
         />
