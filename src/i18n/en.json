@@ -57,7 +57,7 @@
     "voice": {
       "temporary": "Automatic voice from your device, until the teacher's voice is ready.",
       "noVoice": "This device has no Arabic voice. Try on a phone, or with the Edge browser on a computer.",
-      "recorded": "Recorded voice: Quran.com (Quran Foundation)."
+      "soon": "The teacher's voice is coming soon for words. Read out loud, with every vowel."
     },
     "previous": "Previous letter",
     "next": "Next letter",
@@ -163,7 +163,7 @@
       "buildHint": "Each box adds one letter, from right to left.",
       "read": "Read the words",
       "readHint": "Read each whole word. If you are stuck, tap it.",
-      "pageHint": "Read out loud, from right to left. Tap a box to enlarge it and hear it.",
+      "pageHint": "Read out loud, from right to left. Tap a box to enlarge it. Single letters already have their sound.",
       "classHint": "With a teacher: share your screen, turn off the voice and tap the box to read.",
       "showReading": "Reading underneath",
       "playVoice": "Voice",

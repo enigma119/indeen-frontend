@@ -172,43 +172,37 @@ test("une leçon inconnue est introuvable", async ({ page }) => {
   }
 });
 
-/** Un dixième de seconde de silence, en WAV. */
-function silence() {
-  const wav = Buffer.alloc(44 + 1600);
-  wav.write("RIFF", 0);
-  wav.writeUInt32LE(36 + 1600, 4);
-  wav.write("WAVEfmt ", 8);
-  wav.writeUInt32LE(16, 16);
-  wav.writeUInt16LE(1, 20);
-  wav.writeUInt16LE(1, 22);
-  wav.writeUInt32LE(8000, 24);
-  wav.writeUInt32LE(16000, 28);
-  wav.writeUInt16LE(2, 32);
-  wav.writeUInt16LE(16, 34);
-  wav.write("data", 36);
-  wav.writeUInt32LE(1600, 40);
-  return wav;
-}
-
-test("un mot se lit avec la voix de Quran.com, ou avec l'appareil", async ({
-  page,
-}) => {
-  const asked: string[] = [];
-  await page.route("https://audio.qurancdn.com/**", (route) => {
-    asked.push(new URL(route.request().url()).pathname);
-    return asked.length === 1
-      ? route.fulfill({ contentType: "audio/wav", body: silence() })
-      : route.abort();
+test("l'appareil lit une syllabe, jamais un mot entier", async ({ page }) => {
+  await page.addInitScript(() => {
+    const spoken: string[] = [];
+    Object.assign(window, {
+      spoken,
+      SpeechSynthesisUtterance: class {
+        constructor(public text: string) {}
+      },
+    });
+    Object.defineProperty(window, "speechSynthesis", {
+      value: {
+        getVoices: () => [{ lang: "ar-SA" }],
+        cancel: () => {},
+        speak: ({ text }: { text: string }) => spoken.push(text),
+      },
+    });
   });
   await page.goto("/fr/reading/fatha/1");
-  const words = page.getByRole("region", { name: "Lis les mots" });
   const status = page.getByRole("status");
-
-  await words.getByRole("button", { name: "كَتَبَ" }).click();
-  await expect(status).toContainText("Quran.com");
-  expect(asked).toEqual(["/wbw/002_187_031.mp3"]);
-
-  // Sans connexion, on revient à l'appareil, qui n'a pas de voix arabe ici.
-  await words.getByRole("button", { name: "أَكَلَ" }).click();
-  await expect(status).toContainText("pas de voix arabe");
+  await page
+    .getByRole("region", { name: "Lis les mots" })
+    .getByRole("button", { name: "كَتَبَ" })
+    .click();
+  await expect(status).toContainText("La voix du maître arrive bientôt");
+  await page
+    .locator('section[aria-labelledby="letters"]')
+    .getByRole("button")
+    .nth(1)
+    .click();
+  await expect(status).toContainText("Voix automatique");
+  expect(
+    await page.evaluate(() => (window as never as { spoken: string[] }).spoken),
+  ).toEqual(["بَ"]);
 });

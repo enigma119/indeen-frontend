@@ -1,30 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { Example } from "@/content/reading/lessons";
-import { wordAudioOf } from "@/content/reading/word-audio";
+import { syllablesOf } from "@/content/reading/helpers";
 import type { Locale } from "@/i18n/config";
 import { speakArabic } from "@/lib/speech";
 
 export type VoiceMessages = {
   temporary: string;
   noVoice: string;
-  recorded: string;
+  soon: string;
 };
 
-/** La voix entendue en dernier : enregistrée, celle de l'appareil, ou aucune. */
-export type VoiceSource = "recorded" | "temporary" | "noVoice";
+/** Ce qu'on explique sous le son : voix de l'appareil, aucune, ou pas encore. */
+export type VoiceSource = keyof VoiceMessages;
 
-/** Lit un mot avec sa voix enregistrée, et le reste avec l'appareil. */
+/**
+ * L'appareil avale souvent la dernière voyelle : « katab » pour « kataba ».
+ * Il ne lit donc que les syllabes seules. Le reste attend la voix du maître.
+ */
 export function useVoice() {
   const [source, setSource] = useState<VoiceSource>("temporary");
-  const playing = useRef<HTMLAudioElement | null>(null);
-
-  const stop = () => {
-    playing.current?.pause();
-    playing.current = null;
-    window.speechSynthesis?.cancel();
-  };
 
   // Chrome ne charge ses voix qu'après un premier appel.
   useEffect(() => {
@@ -32,25 +28,16 @@ export function useVoice() {
     return stop;
   }, []);
 
-  const speak = (text: string) =>
-    setSource(speakArabic(text) ? "temporary" : "noVoice");
-
   const say = (text: string) => {
     stop();
-    const url = wordAudioOf(text);
-    if (!url) return speak(text);
-
-    const audio = new Audio(url);
-    playing.current = audio;
-    setSource("recorded");
-    audio.play().catch(() => {
-      // Un autre son a pu être demandé pendant le chargement.
-      if (playing.current === audio) speak(text);
-    });
+    if (syllablesOf(text).length > 1) setSource("soon");
+    else setSource(speakArabic(text) ? "temporary" : "noVoice");
   };
 
   return { source, say, stop };
 }
+
+const stop = () => window.speechSynthesis?.cancel();
 
 /** Sans voix arabe, l'explication reste visible même en bas de la page. */
 export function VoiceNote({

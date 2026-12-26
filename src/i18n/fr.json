@@ -57,7 +57,7 @@
     "voice": {
       "temporary": "Voix automatique de ton appareil, en attendant celle du maître.",
       "noVoice": "Cet appareil n'a pas de voix arabe. Essaie sur un téléphone, ou avec le navigateur Edge sur ordinateur.",
-      "recorded": "Voix enregistrée : Quran.com (Quran Foundation)."
+      "soon": "La voix du maître arrive bientôt pour les mots. Lis à voix haute, avec toutes les voyelles."
     },
     "previous": "Lettre d'avant",
     "next": "Lettre suivante",
@@ -163,7 +163,7 @@
       "buildHint": "Chaque case ajoute une lettre, de droite à gauche.",
       "read": "Lis les mots",
       "readHint": "Lis chaque mot en entier. Si tu bloques, touche-le.",
-      "pageHint": "Lis à voix haute, de droite à gauche. Touche une case pour l'agrandir et l'entendre.",
+      "pageHint": "Lis à voix haute, de droite à gauche. Touche une case pour l'agrandir. Les lettres seules ont déjà leur son.",
       "classHint": "Avec un professeur : partage ton écran, coupe la voix et touche la case à lire.",
       "showReading": "Lecture en dessous",
       "playVoice": "Voix",

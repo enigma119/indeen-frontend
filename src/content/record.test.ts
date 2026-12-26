@@ -1,20 +1,10 @@
 import { expect, it } from "vitest";
 import { stages } from "./reading/stages";
-import { wordAudioOf } from "./reading/word-audio";
 import { recordItems, voiceId } from "./record";
 
 const words = stages.flatMap(({ lessons }) =>
   lessons.flatMap((lesson) => [...lesson.words, ...lesson.rereadings]),
 );
-
-it("chaque mot a une voix, prise dans le verset cité", () => {
-  const pad = (value: number) => String(value).padStart(3, "0");
-  for (const { text, surah, verse } of words) {
-    expect(wordAudioOf(text), text).toContain(
-      `/wbw/${pad(surah)}_${pad(verse)}_`,
-    );
-  }
-});
 
 it("le maître peut enregistrer les lettres, les syllabes et tous les mots", () => {
   const items = recordItems("fr");
