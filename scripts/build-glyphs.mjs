@@ -51,17 +51,6 @@ const ALPHABET = {
 /** Les signes présentés avant la lecture. */
 const SIGNS = { ba: "بَ", b: "بْ", baa: "بَا", ban: "بًا", bba: "بَّ" };
 
-/** Les mots de l'étape « fatha », rangés par leçon et retrouvés par leur texte. */
-const FATHA = [
-  ["لَكَ", "كَتَبَ", "أَكَلَ", "كَتَمَ"],
-  ["أَمَرَ", "تَرَكَ", "نَزَلَ", "وَرَدَ", "بَدَأَ"],
-  ["وَجَدَ", "كَسَبَ", "شَكَرَ", "كَفَرَ", "سَأَلَ"],
-  ["خَلَقَ", "أَخَذَ", "بَلَغَ", "ذَهَبَ", "دَخَلَ"],
-  ["مَعَ", "جَعَلَ", "فَتَحَ", "وَعَدَ", "رَفَعَ"],
-  ["ضَرَبَ", "صَدَقَ", "ظَهَرَ", "صَبَرَ", "ظَلَمَ"],
-  ["وَخَلَقَ", "وَجَعَلَ", "فَسَجَدَ", "وَرَفَعَ", "فَخَرَجَ", "وَأَخَذَ"],
-].flat();
-
 const isMark = (char) => /\p{M}/u.test(char);
 
 const fontFile = await readFile("assets/fonts/ScheherazadeNew-Regular.ttf");
@@ -185,7 +174,6 @@ for (const [name, text] of Object.entries(WORDS)) {
 for (const [name, words] of Object.entries({
   alphabet: ALPHABET,
   signs: SIGNS,
-  fatha: Object.fromEntries(FATHA.map((text) => [text, text])),
 })) {
   await save(
     name,

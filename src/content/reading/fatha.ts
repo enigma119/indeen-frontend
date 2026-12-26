@@ -1,12 +1,10 @@
 import type { Localized } from "@/i18n/config";
 import type { LetterId } from "../alphabet/letters";
-import glyphs from "../glyphs/fatha.json";
-import type { GlyphWord } from "../lessons/types";
 import { lettersIn, pair, type Text } from "./helpers";
 
 export type ReadingWord = {
   letters: LetterId[];
-  glyph: GlyphWord;
+  text: string;
   translation: Localized;
   surah: number;
   verse: number;
@@ -18,20 +16,20 @@ export type FathaLesson = {
   newLetters: LetterId[];
   /** Des sons voisins à ne pas confondre : le léger, puis l'autre. */
   pairs: [LetterId, LetterId][];
-  /** Construits lettre par lettre, puis lus sans aide. */
+  /** Construits lettre par lettre, puis lus en entier. */
   words: ReadingWord[];
-  /** Déjà vus : relus directement. */
+  /** Lus en entier, sans construction. */
   rereadings: ReadingWord[];
 };
 
 const word = (
-  text: keyof typeof glyphs,
+  text: string,
   translation: Text,
   surah: number,
   verse: number,
 ): ReadingWord => ({
   letters: lettersIn(text),
-  glyph: glyphs[text] as GlyphWord,
+  text,
   translation: pair(translation),
   surah,
   verse,
@@ -125,6 +123,9 @@ const withNewLetters = [
   }),
 ];
 
+/** Les lettres les plus difficiles à distinguer de leur voisine. */
+const HARD: LetterId[] = ["sad", "dad", "tta", "zza", "hha", "qaf"];
+
 const allWords = withNewLetters.flatMap(({ words }) => words);
 
 export const fathaLessons: FathaLesson[] = [
@@ -138,13 +139,15 @@ export const fathaLessons: FathaLesson[] = [
       ["ha", "hha"],
       ["kaf", "qaf"],
     ],
+    rereadings: allWords.filter(({ letters }) =>
+      letters.some((id) => HARD.includes(id)),
+    ),
   }),
   lesson(["Mots de trois lettres", "Three-letter words"], {
     // Un mot sur trois, en trois passages : les leçons se mélangent.
     rereadings: [0, 1, 2]
       .flatMap((start) => allWords.filter((_, index) => index % 3 === start))
-      .filter(({ letters }) => letters.length === 3)
-      .filter((_, index) => index % 2 === 0),
+      .filter(({ letters }) => letters.length === 3),
   }),
   lesson(["Mots de quatre lettres", "Four-letter words"], {
     words: [
@@ -154,6 +157,16 @@ export const fathaLessons: FathaLesson[] = [
       word("وَرَفَعَ", ["et il a élevé", "and he raised"], 2, 253),
       word("فَخَرَجَ", ["puis il est sorti", "then he went out"], 19, 11),
       word("وَأَخَذَ", ["et il a pris", "and he took"], 7, 150),
+    ],
+    rereadings: [
+      word("وَمَكَرَ", ["et il a rusé", "and he plotted"], 3, 54),
+      word("وَذَكَرَ", ["et il a évoqué", "and he remembered"], 33, 21),
+      word("سَأَلَكَ", ["il t'a demandé", "he asked you"], 2, 186),
+      word("وَجَمَعَ", ["et il a amassé", "and he gathered"], 70, 18),
+      word("خَلَقَكَ", ["il t'a créé", "he created you"], 18, 37),
+      word("وَضَرَبَ", ["et il a cité", "and he set forth"], 16, 76),
+      word("وَوَجَدَ", ["et il a trouvé", "and he found"], 18, 86),
+      word("وَوَضَعَ", ["et il a posé", "and he set down"], 55, 7),
     ],
   }),
 ];

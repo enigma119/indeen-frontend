@@ -56,6 +56,13 @@ const written = (id: LetterId) =>
 export const textOf = (ids: LetterId[]) =>
   ids.map((id) => written(id) + FATHA).join("");
 
+/** Ces lettres ne s'attachent pas à la suivante. */
+const NON_JOINING: LetterId[] = ["alif", "dal", "dhal", "ra", "zay", "waw"];
+
+/** Un début de mot : le trait montre que la suite s'attache, comme كَتَـ. */
+export const startOf = (ids: LetterId[]) =>
+  textOf(ids) + (NON_JOINING.includes(ids.at(-1)!) ? "" : "ـ");
+
 /** La hamza ne s'écrit pas en début de lecture : « akala », mais « saʾala ». */
 export const readingOf = (ids: LetterId[]) =>
   sound(

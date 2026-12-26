@@ -1,20 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { letters } from "@/content/alphabet/letters";
 import { fathaLessons } from "@/content/reading/fatha";
-import { lettersIn, readingOf, textOf } from "@/content/reading/helpers";
+import {
+  lettersIn,
+  readingOf,
+  startOf,
+  textOf,
+} from "@/content/reading/helpers";
 import { locales } from "@/i18n/config";
 import {
   buildReview,
-  buildScreens,
+  buildPage,
+  buildTest,
   knownBefore,
   REVIEW_SIZE,
-  type Question,
 } from "./reading";
 
 const questionsOf = (index: number, missed: string[] = []) => [
-  ...buildScreens(index).filter(
-    (screen): screen is Question => screen.kind === "question",
-  ),
+  ...buildTest(index),
   ...buildReview(index, missed),
 ];
 
@@ -34,15 +37,27 @@ it("la lecture suit les lettres, avec la hamza au milieu du mot", () => {
   expect(lettersIn("سَأَلَ")).toEqual(["sin", "alif", "lam"]);
 });
 
+it("un début de mot s'allonge seulement si la lettre s'attache", () => {
+  expect(startOf(["kaf", "ta"])).toBe("كَتَـ");
+  expect(startOf(["waw"])).toBe("وَ");
+});
+
 describe.each(fathaLessons.map((lesson, index) => ({ index, ...lesson })))(
   "leçon $index",
-  ({ index, words, rereadings }) => {
+  ({ index }) => {
     const known = [...knownBefore(index), ...fathaLessons[index].newLetters];
 
     it("ne demande que des lettres déjà apprises", () => {
-      for (const { letters: ids, glyph } of [...words, ...rereadings]) {
-        expect(textOf(ids)).toBe(glyph.text);
+      const { letters: fresh, combinations, build, read } = buildPage(index);
+      for (const { letters: ids, text } of [...build, ...read]) {
+        expect(textOf(ids)).toBe(text);
       }
+      const onPage = [
+        fresh,
+        ...combinations.flatMap(({ items }) => items),
+        ...[...build, ...read].map(({ letters: ids }) => ids),
+      ];
+      expect(onPage.flat().every((id) => known.includes(id))).toBe(true);
       for (const { letters: ids, text } of questionsOf(index)) {
         expect(
           ids.every((id) => known.includes(id)),
@@ -61,6 +76,16 @@ describe.each(fathaLessons.map((lesson, index) => ({ index, ...lesson })))(
       }
     });
 
+    it("remplit une page, sans case en double", () => {
+      const { combinations, read } = buildPage(index);
+      expect(read.length).toBeGreaterThanOrEqual(index === 0 ? 4 : 9);
+      const cells = [
+        ...combinations.flatMap(({ items }) => items.map(textOf)),
+        ...read.map(({ text }) => text),
+      ];
+      expect(cells.length - new Set(cells).size).toBe(0);
+    });
+
     it("ne pose jamais deux fois la même question", () => {
       const texts = questionsOf(index).map(({ text }) => text);
       expect(new Set(texts).size).toBe(texts.length);
@@ -77,8 +102,8 @@ describe("la révision", () => {
   });
 
   it("commence par ce que l'élève a raté, s'il connaît les lettres", () => {
-    const missed = ["ضَرَبَ", "بَتَ"];
+    const missed = ["مَعَ", "بَتَ"];
     expect(buildReview(1, missed)[0].text).toBe("بَتَ");
-    expect(buildReview(6, missed).map(({ text }) => text)).toContain("ضَرَبَ");
+    expect(buildReview(6, missed).map(({ text }) => text)).toContain("مَعَ");
   });
 });

@@ -1,36 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fathaLessons } from "../src/content/reading/fatha";
-import { textOf } from "../src/content/reading/helpers";
 import { signQuestions } from "../src/content/reading/lessons";
-import { buildReview, buildScreens, type Screen } from "../src/lib/reading";
+import { buildReview, buildTest, type Question } from "../src/lib/reading";
 
-const next = (page: Page) =>
-  page.getByRole("button", { name: /^(Continuer|Terminer)$/ });
-
-/** Répond à chaque écran, comme un élève qui sait déjà lire. */
-async function play(page: Page, screens: Screen[]) {
-  for (const screen of screens) {
-    if (screen.kind === "build") {
-      for (let added = 1; added < screen.word.letters.length; added += 1) {
-        await page
-          .getByRole("button", { name: "Ajouter la lettre suivante" })
-          .click();
-      }
-    }
-    if (screen.kind === "find") {
-      await page
-        .getByRole("button", { name: textOf([screen.letter]), exact: true })
-        .click();
-    }
-    if (screen.kind === "question") {
-      await expect(next(page)).toBeDisabled();
-      await page
-        .getByRole("button", { name: screen.answer.fr, exact: true })
-        .click();
-    }
-    await next(page).click();
+/** Répond à chaque question, comme un élève qui sait déjà lire. */
+async function answerAll(page: Page, questions: Question[]) {
+  for (const { text, answer } of questions) {
+    await questionCard(page, text)
+      .getByRole("button", { name: answer.fr, exact: true })
+      .click();
   }
 }
+
+const questionCard = (page: Page, text: string) =>
+  page
+    .getByRole("listitem")
+    .filter({ has: page.getByText(text, { exact: true }) });
 
 test("un débutant découvre les signes, puis la fatha", async ({ page }) => {
   await page.goto("/fr/reading");
@@ -38,7 +23,7 @@ test("un débutant découvre les signes, puis la fatha", async ({ page }) => {
   await page.getByRole("link", { name: "S'entraîner" }).click();
   for (const { answer } of signQuestions) {
     await page.getByRole("button", { name: answer, exact: true }).click();
-    await next(page).click();
+    await page.getByRole("button", { name: /^(Continuer|Terminer)$/ }).click();
   }
   await page.getByRole("link", { name: "Commencer la fatha" }).click();
   await expect(
@@ -49,14 +34,16 @@ test("un débutant découvre les signes, puis la fatha", async ({ page }) => {
 });
 
 for (const index of fathaLessons.keys()) {
-  test(`la leçon ${index + 1} de la fatha se lit jusqu'au bout`, async ({
+  test(`le test ${index + 1} de la fatha se fait jusqu'au bout`, async ({
     page,
   }) => {
     await page.goto(`/fr/reading/fatha/${index + 1}`);
-    await play(page, [...buildScreens(index), ...buildReview(index, [])]);
+    await page.getByRole("link", { name: "Me tester" }).click();
+    await answerAll(page, buildTest(index));
+    await answerAll(page, buildReview(index, []));
     await expect(page.getByText(/du premier coup\. Bravo/)).toBeVisible();
 
-    await page.getByRole("link", { name: "Le parcours" }).first().click();
+    await page.goto("/fr/reading");
     await expect(
       page
         .getByRole("link", { name: `Leçon ${index + 1} ` })
@@ -65,22 +52,76 @@ for (const index of fathaLessons.keys()) {
   });
 }
 
-test("une réponse ratée revient à la leçon suivante", async ({ page }) => {
+test("une leçon se lit sur une page, avec un professeur", async ({ page }) => {
   await page.goto("/fr/reading/fatha/1");
-  const screens = buildScreens(0);
-  const first = screens.findIndex(({ kind }) => kind === "question");
-  await play(page, screens.slice(0, first));
+  const words = page.getByRole("region", { name: "Lis les mots" });
+  const kataba = words.getByRole("button", { name: "كَتَبَ" });
+  await expect(kataba.getByText("kataba")).toBeVisible();
 
-  const missed = screens[first];
-  if (missed.kind !== "question") throw new Error("question attendue");
-  const wrong = missed.options.find(({ fr }) => fr !== missed.answer.fr)!;
-  await page.getByRole("button", { name: wrong.fr, exact: true }).click();
-  await play(page, screens.slice(first));
+  await page.getByRole("switch", { name: "Lecture en dessous" }).click();
+  await page.getByRole("switch", { name: "Voix de l'appareil" }).click();
+  await expect(kataba.getByText("kataba")).toBeHidden();
+
+  // La case touchée s'affiche en grand, avec son sens et son verset.
+  await kataba.click();
+  await expect(kataba.getByText("kataba")).toBeVisible();
+  const status = page.getByRole("status");
+  await expect(status).toBeInViewport();
+  await expect(status).toContainText("il a écrit");
+  await expect(status).toContainText("Sourate 2, verset 187");
+  await expect(status).not.toContainText("voix");
 
   await page.getByRole("link", { name: "Leçon suivante" }).click();
-  await play(page, buildScreens(1));
-  await expect(page.getByRole("heading", { name: "Révise" })).toBeVisible();
-  await expect(page.getByText(missed.text, { exact: true })).toBeVisible();
+  await expect(page).toHaveURL("/fr/reading/fatha/2");
+  await page.getByRole("link", { name: "Le parcours" }).click();
+  await expect(page.getByRole("img", { name: "Leçon terminée" })).toHaveCount(
+    1,
+  );
+});
+
+test("une réponse ratée revient au test suivant", async ({ page }) => {
+  await page.goto("/fr/reading/fatha/1/practice");
+  const questions = buildTest(0);
+  const [missed] = questions;
+  const wrong = missed.options.find(({ fr }) => fr !== missed.answer.fr)!;
+  await questionCard(page, missed.text)
+    .getByRole("button", { name: wrong.fr, exact: true })
+    .click();
+  await answerAll(page, questions);
+
+  await page.getByRole("link", { name: "Leçon suivante" }).click();
+  await page.getByRole("link", { name: "Me tester" }).click();
+  await answerAll(page, buildTest(1));
+  await expect(
+    page
+      .getByRole("region", { name: "Révision" })
+      .getByText(missed.text, { exact: true }),
+  ).toBeVisible();
+});
+
+test("les lettres recouvrent exactement le mot en couleur", async ({
+  page,
+}) => {
+  for (const lesson of [2, 8, 9]) {
+    await page.goto(`/fr/reading/fatha/${lesson}`);
+    await page.evaluate(() => document.fonts.ready);
+    const shifted = await page.locator("[data-letters]").evaluateAll((spans) =>
+      spans.flatMap((span) => {
+        const word = span.previousElementSibling as HTMLElement;
+        const probe = word.cloneNode() as HTMLElement;
+        probe.textContent = span.getAttribute("data-letters");
+        // Hors du texte : sinon ses lettres s'attachent à celles du mot.
+        probe.style.position = "absolute";
+        word.after(probe);
+        const gap =
+          probe.getBoundingClientRect().width -
+          word.getBoundingClientRect().width;
+        probe.remove();
+        return Math.abs(gap) > 0.5 ? [word.textContent] : [];
+      }),
+    );
+    expect(shifted).toEqual([]);
+  }
 });
 
 test("sans voix arabe, l'explication reste à l'écran", async ({ page }) => {
@@ -92,7 +133,14 @@ test("sans voix arabe, l'explication reste à l'écran", async ({ page }) => {
 
 test("la lecture tient sur un petit téléphone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
-  for (const path of ["", "/signs", "/fatha", "/fatha/4", "/fatha/7"]) {
+  for (const path of [
+    "",
+    "/signs",
+    "/fatha",
+    "/fatha/1",
+    "/fatha/9",
+    "/fatha/9/practice",
+  ]) {
     await page.goto(`/en/reading${path}`);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,

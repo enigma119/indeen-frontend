@@ -1,30 +1,19 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import {
-  ExerciseLayout,
-  nextLinkStyle,
-} from "@/components/reading/exercise-layout";
-import { FathaPlayer } from "@/components/reading/fatha-player";
+import { ExerciseLayout } from "@/components/reading/exercise-layout";
+import { LessonPageView } from "@/components/reading/lesson-page-view";
 import { fathaLessons } from "@/content/reading/fatha";
+import { fathaParams, findFathaIndex } from "@/content/reading/fatha-params";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { format } from "@/i18n/format";
-import { buildScreens } from "@/lib/reading";
+import { buildPage } from "@/lib/reading";
 
 type Props = PageProps<"/[lang]/reading/fatha/[lesson]">;
 
-export const generateStaticParams = () =>
-  fathaLessons.map((_, index) => ({ lesson: String(index + 1) }));
-
-async function findIndex(params: Props["params"]) {
-  const index = Number((await params).lesson) - 1;
-  if (!fathaLessons[index]) notFound();
-  return index;
-}
+export const generateStaticParams = fathaParams;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [index, locale, { meta }] = await Promise.all([
-    findIndex(params),
+    findFathaIndex(params),
     getLocale(),
     getDictionary(),
   ]);
@@ -32,37 +21,34 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function FathaLessonPage({ params }: Props) {
-  const [index, locale, { reading, lesson, alphabet }] = await Promise.all([
-    findIndex(params),
+  const [index, locale, { reading, alphabet }] = await Promise.all([
+    findFathaIndex(params),
     getLocale(),
     getDictionary(),
   ]);
   const number = index + 1;
   const isLast = number === fathaLessons.length;
+  const path = `/${locale}/reading`;
 
   return (
     <ExerciseLayout
+      wide
       title={`${format(reading.lesson, { number })} · ${fathaLessons[index].title[locale]}`}
-      back={{ href: `/${locale}/reading`, label: reading.back }}
+      back={{ href: path, label: reading.back }}
     >
-      <FathaPlayer
-        index={index}
-        screens={buildScreens(index)}
+      <LessonPageView
+        id={`fatha-${number}`}
+        page={buildPage(index)}
         locale={locale}
-        messages={{
-          ...reading,
-          well: isLast ? reading.stageDone : reading.well,
-          right: lesson.right,
-          wrong: lesson.wrong,
-          voice: alphabet.voice,
-        }}
+        messages={{ ...reading.page, voice: alphabet.voice }}
+        testHref={`${path}/fatha/${number}/practice`}
         next={
-          <Link
-            href={`/${locale}/reading${isLast ? "" : `/fatha/${number + 1}`}`}
-            className={nextLinkStyle}
-          >
-            {isLast ? reading.back : reading.nextLesson}
-          </Link>
+          isLast
+            ? { href: path, label: reading.back }
+            : {
+                href: `${path}/fatha/${number + 1}`,
+                label: reading.nextLesson,
+              }
         }
       />
     </ExerciseLayout>
