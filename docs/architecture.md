@@ -29,9 +29,9 @@ Les 28 lettres sont décrites dans `src/content/alphabet/letters.ts` : nom, son,
 3. Décompresser l'archive, puis lancer `npm run voices -- <dossier>` : ffmpeg coupe les silences, égalise le volume et écrit les MP3 dans `public/audio/letters`.
 4. Écouter chaque fichier, puis ajouter les lettres à `recordings.ts`.
 
-## La lecture à deux lettres
+## Les voyelles et la lecture
 
-Les trois étapes (voyelles, deux lettres, soukoun) sont dans `src/content/reading/steps.ts`. Chaque mot existe dans le Coran et porte la référence d'un verset. Il est montré seul, dans l'orthographe courante.
+Chaque étape commence par une leçon (`src/content/reading/lessons.ts`), suivie d'un entraînement (`src/content/reading/steps.ts`). L'ordre est : les types de signes, les trois voyelles, deux lettres ensemble, le soukoun. Chaque mot existe dans le Coran et porte la référence d'un verset. Il est montré seul, dans l'orthographe courante.
 
 ## Prévu, pas encore installé
 

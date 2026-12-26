@@ -1,8 +1,13 @@
 import type { Localized } from "@/i18n/config";
-import glyphs from "../glyphs/reading.json";
 import type { GlyphWord } from "../lessons/types";
-
-type GlyphId = keyof typeof glyphs;
+import { glyphOf, pair, sound, type GlyphId, type Text } from "./helpers";
+import {
+  joinLesson,
+  signsLesson,
+  sukunLesson,
+  vowelsLesson,
+  type LessonSection,
+} from "./lessons";
 
 export type ReadingCard = {
   id: GlyphId;
@@ -15,11 +20,20 @@ export type ReadingCard = {
   meaning?: { translation: Localized; surah: number; verse: number };
 };
 
+/** Lire un mot affiché. */
 export type ReadingQuestion = {
   id: GlyphId;
   glyph: GlyphWord;
   answer: Localized;
   options: Localized[];
+};
+
+/** Retrouver un signe à partir de son nom. */
+export type SignQuestion = {
+  id: string;
+  prompt: Localized;
+  answer: string;
+  options: string[];
 };
 
 export type ReadingStep = {
@@ -28,21 +42,13 @@ export type ReadingStep = {
   sample: string;
   title: Localized;
   summary: Localized;
+  /** On apprend d'abord. */
+  lesson: LessonSection[];
+  /** Puis on s'entraîne : des signes à nommer, des mots à découvrir, à relire. */
+  signs: SignQuestion[];
   cards: ReadingCard[];
   questions: ReadingQuestion[];
 };
-
-type Text = [fr: string, en: string];
-
-const pair = ([fr, en]: Text): Localized => ({ fr, en });
-
-/** Les lectures s'écrivent avec « u » : en français, ce son s'écrit « ou ». */
-const sound = (reading: string): Localized => ({
-  fr: reading.replaceAll("u", "ou"),
-  en: reading,
-});
-
-const glyphOf = (id: GlyphId) => glyphs[id] as GlyphWord;
 
 const card = (
   id: GlyphId,
@@ -88,41 +94,44 @@ const CLOSE: Text = [
   "Read the first letter with its vowel, then close with the second one.",
 ];
 
+const SIGNS = ["بَ", "بِ", "بُ", "بْ"];
+const sign = (id: string, prompt: Text, answer: string, shift: number) => ({
+  id,
+  prompt: pair(prompt),
+  answer,
+  options: [...SIGNS.slice(shift), ...SIGNS.slice(0, shift)],
+});
+
 export const readingSteps: ReadingStep[] = [
   {
+    id: "signs",
+    sample: "بُ",
+    title: pair(["Les types de voyelles", "The types of vowels"]),
+    summary: pair([
+      "Fatha, kasra, damma, soukoun : à quoi servent ces petits signes ?",
+      "Fatha, kasra, damma, sukun: what are these small signs for?",
+    ]),
+    lesson: signsLesson,
+    signs: [
+      sign("kasra", ["Touche la kasra.", "Tap the kasra."], "بِ", 0),
+      sign("damma", ["Touche la damma.", "Tap the damma."], "بُ", 1),
+      sign("sukun", ["Touche le soukoun.", "Tap the sukun."], "بْ", 2),
+      sign("fatha", ["Touche la fatha.", "Tap the fatha."], "بَ", 3),
+    ],
+    cards: [],
+    questions: [],
+  },
+  {
     id: "vowels",
-    sample: glyphs.ba.text,
+    sample: glyphOf("ba").text,
     title: pair(["Les trois voyelles", "The three vowels"]),
     summary: pair([
       "Un petit signe au-dessus ou en dessous de la lettre donne le son a, i ou « ou ».",
       "A small sign above or below the letter gives the sound a, i or u.",
     ]),
-    cards: [
-      card(
-        "ba",
-        ["ba"],
-        [
-          "Un petit trait au-dessus : c'est la fatha. Elle donne le son « a ».",
-          "A small stroke above: this is the fatha. It gives the sound “a”.",
-        ],
-      ),
-      card(
-        "bi",
-        ["bi"],
-        [
-          "Le même trait, mais en dessous : c'est la kasra. Elle donne le son « i ».",
-          "The same stroke, but below: this is the kasra. It gives the sound “i”, as in “sit”.",
-        ],
-      ),
-      card(
-        "bu",
-        ["bu"],
-        [
-          "Une petite boucle au-dessus : c'est la damma. Elle donne le son « ou ».",
-          "A small loop above: this is the damma. It gives the sound “u”, as in “put”.",
-        ],
-      ),
-    ],
+    lesson: vowelsLesson,
+    signs: [],
+    cards: [],
     questions: [
       question("sa", "sa", ["si", "sa", "su"]),
       question("mu", "mu", ["mu", "ma", "mi"]),
@@ -134,12 +143,14 @@ export const readingSteps: ReadingStep[] = [
   },
   {
     id: "two-letters",
-    sample: glyphs.maa.text,
+    sample: glyphOf("maa").text,
     title: pair(["Deux lettres, deux voyelles", "Two letters, two vowels"]),
     summary: pair([
       "Lis une lettre, puis l'autre, et réunis-les en un seul mot.",
       "Read one letter, then the other, and join them into one word.",
     ]),
+    lesson: joinLesson,
+    signs: [],
     cards: [
       card("maa", ["ma", "ʿa"], JOIN, [["avec", "with"], 2, 43]),
       card("laka", ["la", "ka"], JOIN, [["pour toi", "for you"], 2, 30]),
@@ -163,12 +174,14 @@ export const readingSteps: ReadingStep[] = [
   },
   {
     id: "sukun",
-    sample: glyphs.min.text,
+    sample: glyphOf("min").text,
     title: pair(["Le soukoun", "The sukun"]),
     summary: pair([
       "Le petit rond dit que la lettre n'a pas de voyelle. Elle ferme le son.",
       "The small circle means the letter has no vowel. It closes the sound.",
     ]),
+    lesson: sukunLesson,
+    signs: [],
     cards: [
       card(
         "min",

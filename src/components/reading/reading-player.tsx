@@ -5,10 +5,10 @@ import { ListenButton } from "@/components/alphabet/listen-button";
 import { Choices } from "@/components/lesson/choices";
 import { WordArt } from "@/components/lesson/word-art";
 import { StepFrame, type FrameMessages } from "@/components/step-frame";
-import type { GlyphSign } from "@/content/lessons/types";
 import type { ReadingCard, ReadingStep } from "@/content/reading/steps";
 import type { Locale } from "@/i18n/config";
 import { format, typeset } from "@/i18n/format";
+import { markTone } from "./mark-tone";
 
 type Messages = FrameMessages & {
   right: string;
@@ -26,21 +26,19 @@ type Props = {
   next: ReactNode;
 };
 
-/** Les voyelles et le soukoun ressortent : c'est eux qu'on apprend ici. */
-const tone = ({ kind }: GlyphSign) => (kind === "mark" ? "vowel" : "ink");
-
 /** On découvre chaque mot, puis on les relit tous dans un autre ordre. */
 export function ReadingPlayer({ step, locale, messages, next }: Props) {
-  const { cards, questions } = step;
+  const { signs, cards, questions } = step;
   const [position, setPosition] = useState(0);
   const [solved, setSolved] = useState(false);
-  const card = cards.at(position);
-  const question = card ? undefined : questions.at(position - cards.length);
+  const sign = signs[position];
+  const card = cards[position - signs.length];
+  const question = questions[position - signs.length - cards.length];
 
   return (
     <StepFrame
       position={position}
-      total={cards.length + questions.length}
+      total={signs.length + cards.length + questions.length}
       ready={Boolean(card) || solved}
       messages={messages}
       onMove={(target) => {
@@ -49,6 +47,21 @@ export function ReadingPlayer({ step, locale, messages, next }: Props) {
       }}
       next={next}
     >
+      {sign && (
+        <>
+          <p className="text-center font-title text-3xl leading-tight font-bold text-balance">
+            {sign.prompt[locale]}
+          </p>
+          <Choices
+            key={sign.id}
+            options={sign.options}
+            answer={sign.answer}
+            arabic
+            messages={messages}
+            onSolved={() => setSolved(true)}
+          />
+        </>
+      )}
       {card && (
         <Discover
           key={card.id}
@@ -64,7 +77,7 @@ export function ReadingPlayer({ step, locale, messages, next }: Props) {
           </p>
           <WordArt
             word={question.glyph}
-            tone={tone}
+            tone={markTone}
             className="mx-auto h-44 w-full max-w-sm"
           />
           <Choices
@@ -99,7 +112,7 @@ function Discover({
       </p>
       <WordArt
         word={glyph}
-        tone={tone}
+        tone={markTone}
         activeLetter={active}
         onLetter={setActive}
         className="mx-auto h-40 w-full max-w-sm"

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ReadingPlayer } from "@/components/reading/reading-player";
-import { audiences } from "@/content/lessons/types";
+import { LessonSections } from "@/components/reading/lesson-sections";
 import { getReadingStep, readingSteps } from "@/content/reading/steps";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
+import { format } from "@/i18n/format";
 
 type Props = PageProps<"/[lang]/reading/[step]">;
 
@@ -26,58 +26,43 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${step.title[locale]} | ${meta.title}` };
 }
 
-const nextLink =
-  "grid min-h-14 place-items-center rounded-full bg-night px-7 text-lg font-bold text-white hover:bg-night-deep";
-
-export default async function ReadingStepPage({ params }: Props) {
-  const [step, locale, { reading, lesson, alphabet, home }] = await Promise.all(
-    [findStep(params), getLocale(), getDictionary()],
-  );
-  const following = readingSteps.at(readingSteps.indexOf(step) + 1);
+export default async function ReadingLessonPage({ params }: Props) {
+  const [step, locale, { reading, alphabet }] = await Promise.all([
+    findStep(params),
+    getLocale(),
+    getDictionary(),
+  ]);
 
   return (
-    <main className="flex flex-1 flex-col bg-mist">
-      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pt-3 pb-6">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4">
-          <h1 className="font-semibold">{step.title[locale]}</h1>
-          <Link
-            href={`/${locale}/reading`}
-            className="grid min-h-11 place-items-center rounded-full px-4 font-semibold hover:bg-ink/5"
-          >
-            {reading.back}
-          </Link>
-        </div>
-        <ReadingPlayer
-          step={step}
+    <main className="flex-1 bg-mist">
+      <div className="mx-auto max-w-3xl px-5 pt-3 pb-8">
+        <Link
+          href={`/${locale}/reading`}
+          className="-ml-4 inline-grid min-h-11 place-items-center rounded-full px-4 font-semibold hover:bg-ink/5"
+        >
+          {reading.back}
+        </Link>
+        <p className="mt-2 font-semibold text-lagoon">
+          {format(reading.step, { number: readingSteps.indexOf(step) + 1 })}
+        </p>
+        <h1 className="font-title text-4xl leading-tight font-bold">
+          {step.title[locale]}
+        </h1>
+        <LessonSections
+          sections={step.lesson}
           locale={locale}
           messages={{
-            ...reading,
-            done: following ? reading.done : reading.allDone,
-            right: lesson.right,
-            wrong: lesson.wrong,
+            tap: reading.tap,
+            later: reading.later,
             voice: alphabet.voice,
           }}
-          next={
-            following ? (
-              <Link
-                href={`/${locale}/reading/${following.id}`}
-                className={nextLink}
-              >
-                {reading.nextStep}
-              </Link>
-            ) : (
-              audiences.map((audience) => (
-                <Link
-                  key={audience}
-                  href={`/${locale}/lesson/kataba/${audience}`}
-                  className={nextLink}
-                >
-                  {home[audience]}
-                </Link>
-              ))
-            )
-          }
         />
+        <Link
+          href={`/${locale}/reading/${step.id}/practice`}
+          className="mt-6 grid min-h-14 place-items-center rounded-full bg-night px-7 text-lg font-bold text-white hover:bg-night-deep sm:ml-auto sm:w-fit"
+        >
+          {reading.practice}
+        </Link>
       </div>
     </main>
   );
