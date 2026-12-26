@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LessonList } from "@/components/reading/lesson-list";
-import { getLetter } from "@/content/alphabet/letters";
-import { fathaLessons } from "@/content/reading/fatha";
+import { stages } from "@/content/reading/stages";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { format, typeset } from "@/i18n/format";
 
@@ -44,28 +43,28 @@ export default async function ReadingPage() {
             </Link>
           </section>
 
-          <section aria-labelledby="fatha" className={card}>
-            <p className="font-semibold text-lagoon">{stage(1)}</p>
-            <h2 id="fatha" className={heading}>
-              {reading.fatha}
-            </h2>
-            <p className="mt-1 text-lg">
-              {typeset(reading.fathaSummary, locale)}
-            </p>
-            <Link href={`/${locale}/reading/fatha`} className={button}>
-              {reading.discover}
-            </Link>
-            <LessonList
-              doneLabel={reading.lessonDone}
-              lessons={fathaLessons.map(({ title, newLetters }, index) => ({
-                id: `fatha-${index + 1}`,
-                href: `/${locale}/reading/fatha/${index + 1}`,
-                label: format(reading.lesson, { number: index + 1 }),
-                title: title[locale],
-                letters: newLetters.map((id) => getLetter(id)?.char).join(" "),
-              }))}
-            />
-          </section>
+          {stages.map(({ id, title, summary, discover, lessons }, index) => (
+            <section key={id} aria-labelledby={id} className={card}>
+              <p className="font-semibold text-lagoon">{stage(index + 1)}</p>
+              <h2 id={id} className={heading}>
+                {title[locale]}
+              </h2>
+              <p className="mt-1 text-lg">{typeset(summary[locale], locale)}</p>
+              <Link href={`/${locale}/reading/${id}`} className={button}>
+                {discover[locale]}
+              </Link>
+              <LessonList
+                doneLabel={reading.lessonDone}
+                lessons={lessons.map((lesson, position) => ({
+                  id: `${id}-${position + 1}`,
+                  href: `/${locale}/reading/${id}/${position + 1}`,
+                  label: format(reading.lesson, { number: position + 1 }),
+                  title: typeset(lesson.title[locale], locale),
+                  letters: lesson.newSyllables.join(" "),
+                }))}
+              />
+            </section>
+          ))}
 
           <section aria-labelledby="soon" className="px-5 sm:px-6">
             <h2 id="soon" className="font-title text-2xl font-bold">
@@ -75,7 +74,7 @@ export default async function ReadingPage() {
               {reading.soonList.map((title, index) => (
                 <li key={title}>
                   <span className="font-semibold text-lagoon">
-                    {stage(index + 2)}
+                    {stage(stages.length + index + 1)}
                   </span>{" "}
                   {title}
                 </li>

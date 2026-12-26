@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { getLetter, type LetterId } from "@/content/alphabet/letters";
-import type { ReadingWord } from "@/content/reading/fatha";
-import { readingOf, startOf, textOf } from "@/content/reading/helpers";
+import { letterOf, readingOf, syllablesOf } from "@/content/reading/helpers";
+import type { ReadingWord } from "@/content/reading/stage";
 import type { Localized, Locale } from "@/i18n/config";
 import { format } from "@/i18n/format";
 import { finishLesson } from "@/lib/progress";
-import type { LessonPage } from "@/lib/reading";
+import type { BuildPart, LessonPage } from "@/lib/reading";
 import { ArabicText } from "./arabic-text";
 import { useVoice, type VoiceMessages } from "./sound";
 
@@ -44,18 +43,21 @@ type Props = {
 type Cell = {
   key: string;
   text: string;
+  /** Un début de mot se termine par un trait, que la voix ne lit pas. */
+  spoken: string;
   reading: Localized;
   word?: ReadingWord;
 };
 
-const cellOf = (key: string, ids: LetterId[], text = textOf(ids)): Cell => ({
+const cellOf = (key: string, spoken: string, text = spoken): Cell => ({
   key,
   text,
-  reading: readingOf(ids),
+  spoken,
+  reading: readingOf(spoken),
 });
 
-const isHeavy = (ids: LetterId[]) =>
-  ids.length === 1 && getLetter(ids[0])?.heavy;
+const isHeavy = (text: string) =>
+  syllablesOf(text).length === 1 && letterOf(text).heavy;
 
 /** La leçon entière sur une page, à lire seul ou avec un professeur. */
 export function LessonPageView({
@@ -73,7 +75,7 @@ export function LessonPageView({
 
   const select = (cell: Cell) => {
     setSelected(cell);
-    if (voiceOn) say(cell.text);
+    if (voiceOn) say(cell.spoken);
   };
 
   const tile = (cell: Cell, size: string, style: string, note?: string) => {
@@ -83,7 +85,7 @@ export function LessonPageView({
         type="button"
         aria-pressed={active}
         onClick={() => select(cell)}
-        className={`flex h-full w-full flex-col items-center justify-center rounded-xl px-1 pb-2 ${style} ${
+        className={`flex h-full w-full flex-col items-center rounded-xl px-1 pb-2 ${style} ${
           active ? "ring-4 ring-night" : "hover:ring-2 hover:ring-lagoon"
         }`}
       >
@@ -91,14 +93,17 @@ export function LessonPageView({
         {/* Masquée, la lecture garde sa place : la page ne bouge pas. */}
         <span
           dir="ltr"
-          className={`font-title text-lg leading-tight font-bold sm:text-xl ${
+          className={`mt-2 font-title text-lg leading-tight font-bold sm:text-xl ${
             showReading || active ? "" : "invisible"
           }`}
         >
           {cell.reading[locale]}
         </span>
         {note && (
-          <span dir="ltr" className="text-sm text-ink/70">
+          <span
+            dir="ltr"
+            className="mt-0.5 text-sm leading-tight text-balance text-ink/75"
+          >
             {note}
           </span>
         )}
@@ -127,15 +132,15 @@ export function LessonPageView({
       </div>
 
       <div className="mt-5 grid gap-5">
-        {page.letters.length > 0 && (
+        {page.newSyllables.length > 0 && (
           <Section id="letters" title={messages.letters}>
             <ul dir="rtl" className="grid grid-cols-4 gap-2 sm:grid-cols-7">
-              {page.letters.map((letter) => (
+              {page.newSyllables.map((letter) => (
                 <li key={letter}>
                   {tile(
-                    cellOf(letter, [letter]),
+                    cellOf(letter, letter),
                     large,
-                    isHeavy([letter]) ? "bg-sun-soft" : "bg-lagoon-soft",
+                    isHeavy(letter) ? "bg-coral-soft" : "bg-lagoon-soft",
                   )}
                 </li>
               ))}
@@ -157,13 +162,13 @@ export function LessonPageView({
                     gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
                   }}
                 >
-                  {items.map((ids, index) => (
+                  {items.map((text, index) => (
                     <li key={index}>
                       {tile(
-                        cellOf(`${kind}-${index}`, ids),
+                        cellOf(`${kind}-${index}`, text),
                         small,
-                        isHeavy(ids)
-                          ? "bg-sun-soft"
+                        isHeavy(text)
+                          ? "bg-coral-soft"
                           : // Une ligne sur deux change de teinte, pour ne pas se perdre.
                             Math.floor(index / columns) % 2 === 0
                             ? "bg-lagoon-soft"
@@ -180,10 +185,11 @@ export function LessonPageView({
         {page.build.length > 0 && (
           <Section id="build" title={messages.build} hint={messages.buildHint}>
             <ul className="grid gap-2">
-              {page.build.map((word, row) => (
+              {page.build.map(({ word, parts }, row) => (
                 <li key={word.text}>
                   <BuildRow
                     word={word}
+                    parts={parts}
                     tile={(cell) =>
                       tile(
                         cell,
@@ -207,10 +213,10 @@ export function LessonPageView({
             {page.read.map((word) => (
               <li key={word.text}>
                 {tile(
-                  { ...cellOf(`read-${word.text}`, word.letters), word },
+                  { ...cellOf(`read-${word.text}`, word.text), word },
                   large,
                   "bg-lagoon-soft",
-                  `${word.surah}:${word.verse}`,
+                  word.translation[locale],
                 )}
               </li>
             ))}
@@ -325,35 +331,31 @@ function Toggle({
   );
 }
 
-/** Une ligne : ka et ta, puis kata, puis ba, puis kataba. */
+/** Une ligne par mot, qui grandit : ka, puis kata, puis kataba. */
 function BuildRow({
   word,
+  parts,
   tile,
 }: {
   word: ReadingWord;
+  parts: BuildPart[];
   tile: (cell: Cell) => ReactNode;
 }) {
-  const { letters, text } = word;
-  const start = letters.slice(0, -1);
-  const last = letters.slice(-1);
-  const key = (part: string) => `build-${text}-${part}`;
+  const key = (index: number) => `build-${word.text}-${index}`;
+  const widths = parts.map((_, index) => `${index + 2}fr`);
 
   return (
     <div
       dir="rtl"
       className="grid gap-1"
       style={{
-        gridTemplateColumns: `repeat(${start.length}, minmax(0, 1fr)) 1.4fr 1fr 1.7fr`,
+        gridTemplateColumns: `${widths.join(" ")} ${parts.length + 3}fr`,
       }}
     >
-      {start.map((letter, index) => (
-        <div key={index}>
-          {tile(cellOf(key(`${index}`), [letter], startOf([letter])))}
-        </div>
+      {parts.map(({ shown, text }, index) => (
+        <div key={index}>{tile(cellOf(key(index), text, shown))}</div>
       ))}
-      <div>{tile(cellOf(key("start"), start, startOf(start)))}</div>
-      <div>{tile(cellOf(key("last"), last))}</div>
-      <div>{tile({ ...cellOf(key("word"), letters), word })}</div>
+      <div>{tile({ ...cellOf(key(parts.length), word.text), word })}</div>
     </div>
   );
 }

@@ -64,7 +64,7 @@ export function SoundTile({
       type="button"
       onClick={() => onPlay(text)}
       className={`flex w-full min-w-[4.5rem] flex-col items-center rounded-2xl pb-2 transition-colors hover:bg-lagoon hover:text-white ${
-        heavy ? "bg-sun-soft" : "bg-lagoon-soft"
+        heavy ? "bg-coral-soft" : "bg-lagoon-soft"
       }`}
     >
       <span
@@ -74,7 +74,10 @@ export function SoundTile({
       >
         {text}
       </span>
-      <span dir="ltr" className="font-title text-xl leading-none font-bold">
+      <span
+        dir="ltr"
+        className="mt-2 font-title text-xl leading-none font-bold"
+      >
         {reading[locale]}
       </span>
     </button>

@@ -41,7 +41,7 @@ export function LessonList({ lessons, doneLabel }: Props) {
               <span
                 lang="ar"
                 dir="rtl"
-                className="font-arabic text-2xl leading-loose"
+                className="max-w-[45%] font-arabic text-2xl leading-loose"
               >
                 {letters}
               </span>

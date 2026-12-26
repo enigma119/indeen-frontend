@@ -105,9 +105,6 @@
     "back": "Le parcours",
     "begin": "Pour commencer",
     "stage": "Étape {number}",
-    "fatha": "La fatha",
-    "fathaSummary": "Le son « a », de la première lettre aux mots de quatre lettres.",
-    "discover": "La fatha sur les 28 lettres",
     "lesson": "Leçon {number}",
     "lessonDone": "Leçon terminée",
     "next": "Continuer",
@@ -121,7 +118,6 @@
     "later": "Pour plus tard",
     "soon": "La suite du parcours",
     "soonList": [
-      "La kasra",
       "La damma",
       "Révision des trois voyelles",
       "Les voyelles longues",
@@ -137,7 +133,6 @@
     "retry": "Refais la leçon une fois avant de continuer : ce sera plus facile.",
     "nextLesson": "Leçon suivante",
     "saved": "Ta progression reste sur cet appareil.",
-    "stageDone": "Bravo, tu lis des mots de quatre lettres avec la fatha !",
     "page": {
       "letters": "Les lettres",
       "combine": "Deux par deux",
@@ -145,7 +140,7 @@
       "known": "Avec les lettres déjà apprises",
       "pairs": "Compare les deux sons, puis lis-les ensemble",
       "build": "Construis les mots",
-      "buildHint": "Lis chaque ligne de droite à gauche.",
+      "buildHint": "Chaque case ajoute une lettre, de droite à gauche.",
       "read": "Lis les mots",
       "readHint": "Lis chaque mot en entier. Si tu bloques, touche-le.",
       "pageHint": "Lis à voix haute, de droite à gauche. Touche une case pour l'agrandir et l'entendre.",
@@ -158,7 +153,8 @@
       "testHint": "Lis chaque mot à voix haute, puis choisis la bonne lecture.",
       "review": "Révision",
       "backToLesson": "Relire la leçon"
-    }
+    },
+    "nextStage": "Étape suivante"
   },
   "signs": {
     "title": "Les types de voyelles",

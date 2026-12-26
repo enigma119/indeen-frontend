@@ -1,11 +1,10 @@
-import type { LetterId } from "@/content/alphabet/letters";
-import { fathaLessons, type ReadingWord } from "@/content/reading/fatha";
-import { lettersIn, readingOf, textOf } from "@/content/reading/helpers";
+import { readingOf, startOf, syllablesOf } from "@/content/reading/helpers";
+import type { ReadingWord } from "@/content/reading/stage";
+import { stages } from "@/content/reading/stages";
 import type { Localized } from "@/i18n/config";
 
 export type Question = {
   text: string;
-  letters: LetterId[];
   /** Présent quand c'est un vrai mot. */
   word?: ReadingWord;
   answer: Localized;
@@ -15,15 +14,18 @@ export type Question = {
 export type Combinations = {
   kind: "new" | "known" | "pairs";
   columns: number;
-  items: LetterId[][];
+  items: string[];
 };
+
+/** Ce qui est écrit, et le même texte sans le trait qui annonce la suite. */
+export type BuildPart = { shown: string; text: string };
 
 /** Tout ce qu'on lit dans une leçon, sur une seule page. */
 export type LessonPage = {
-  letters: LetterId[];
+  newSyllables: string[];
   combinations: Combinations[];
-  /** Construits en ligne : deux lettres, assemblées, puis la suivante. */
-  build: ReadingWord[];
+  /** Le mot qui grandit, une lettre de plus à chaque case. */
+  build: { word: ReadingWord; parts: BuildPart[] }[];
   /** Lus en entier, côte à côte. */
   read: ReadingWord[];
 };
@@ -37,36 +39,46 @@ const TEST_WORDS = 8;
 /** Combien de réponses anciennes on relit à la fin d'un test. */
 export const REVIEW_SIZE = 3;
 
-const all = fathaLessons.flatMap(({ newLetters }) => newLetters);
+/** Toutes les leçons à la suite, d'une étape à l'autre. */
+const course = stages.flatMap(({ id, lessons }) =>
+  lessons.map((lesson, index) => ({ ...lesson, id: `${id}-${index + 1}` })),
+);
+const everySyllable = course.flatMap(({ newSyllables }) => newSyllables);
 
-/** Les lettres connues avant une leçon. */
-export const knownBefore = (index: number) =>
-  fathaLessons.slice(0, index).flatMap(({ newLetters }) => newLetters);
+const positionOf = (id: string) =>
+  course.findIndex((lesson) => lesson.id === id);
 
-const swapLast = (ids: LetterId[]) => [
-  ...ids.slice(0, -2),
-  ids.at(-1)!,
-  ids.at(-2)!,
-];
+/** Les lettres, avec leur voyelle, connues avant une leçon. */
+export const knownBefore = (id: string) =>
+  course.slice(0, positionOf(id)).flatMap(({ newSyllables }) => newSyllables);
 
-/**
- * Une lecture à retrouver parmi trois. Les mauvaises réponses inversent deux
- * lettres ou en changent une : il faut vraiment lire, dans le bon sens.
- */
+/** Les lectures qu'on fait quand on ne regarde pas bien le mot. */
+function misreadings(parts: string[], pool: string[]) {
+  const last = parts.length - 1;
+  const start = pool.indexOf(parts[last]) + 1;
+  const others = [...pool.slice(start), ...pool.slice(0, start)];
+  return [
+    // La fatha à la place de la vraie voyelle.
+    ...parts.flatMap((part, index) =>
+      part.endsWith("\u064E") ? [] : [parts.with(index, `${part[0]}\u064E`)],
+    ),
+    // Les deux dernières lettres dans le mauvais sens.
+    [...parts.slice(0, -2), parts[last], parts[last - 1]],
+    // Une autre lettre à la fin.
+    ...others.map((other) => parts.with(last, other)),
+  ].map((wrong) => wrong.join(""));
+}
+
+/** Une lecture à retrouver parmi trois. */
 export function makeQuestion(
-  ids: LetterId[],
-  pool: LetterId[],
+  text: string,
+  pool: string[],
   word?: ReadingWord,
 ): Question {
-  const answer = readingOf(ids);
-  const start = pool.indexOf(ids.at(-1)!) + 1;
-  const others = [...pool.slice(start), ...pool.slice(0, start)];
-  const candidates = [
-    swapLast(ids),
-    ...others.map((other) => [...ids.slice(0, -1), other]),
-  ];
+  const answer = readingOf(text);
+  const parts = syllablesOf(text);
   const wrong: Localized[] = [];
-  for (const reading of candidates.map(readingOf)) {
+  for (const reading of misreadings(parts, pool).map(readingOf)) {
     const taken = [answer, ...wrong];
     if (taken.every(({ fr, en }) => fr !== reading.fr && en !== reading.en)) {
       wrong.push(reading);
@@ -74,53 +86,71 @@ export function makeQuestion(
     if (wrong.length === 2) break;
   }
   // La bonne réponse change de place, mais reste la même d'une partie à l'autre.
-  const place = ids.reduce((sum, id) => sum + all.indexOf(id), 0) % 3;
-  return {
-    text: textOf(ids),
-    letters: ids,
-    word,
-    answer,
-    options: wrong.toSpliced(place, 0, answer),
-  };
+  const place =
+    parts.reduce((sum, part) => sum + everySyllable.indexOf(part), 0) % 3;
+  return { text, word, answer, options: wrong.toSpliced(place, 0, answer) };
 }
 
-const at = (list: LetterId[], index: number) => list[index % list.length];
+const at = (list: string[], index: number) => list[index % list.length];
 
-/** Chaque nouvelle lettre, suivie des autres : une ligne par lettre. */
-function together(fresh: LetterId[]): Combinations {
-  const columns = Math.min(4, fresh.length - 1);
+/** Combien de cases par lettre : moins quand beaucoup de lettres arrivent. */
+const share = (count: number, few: number) =>
+  count > 7 ? 2 : count > 4 ? 4 : few;
+
+/** Chaque nouvelle lettre, suivie des autres. */
+function together(fresh: string[]): Combinations {
+  const each = share(fresh.length, fresh.length - 1);
   return {
     kind: "new",
-    columns,
+    columns: Math.min(4, fresh.length - 1),
     items: fresh.flatMap((first, row) =>
-      Array.from({ length: columns }, (_, column) => [
-        first,
-        at(fresh, row + column + 1),
-      ]),
+      Array.from(
+        { length: each },
+        (_, step) => first + at(fresh, row + step + 1),
+      ),
     ),
   };
 }
 
 /** Chaque nouvelle lettre avec des anciennes, tantôt devant, tantôt derrière. */
-function withKnown(fresh: LetterId[], known: LetterId[]): Combinations {
-  const perLetter = fresh.length > 4 ? 4 : 8;
+function withKnown(fresh: string[], known: string[]): Combinations {
+  const each = share(fresh.length, 8);
   return {
     kind: "known",
     columns: 4,
     items: fresh.flatMap((letter, row) =>
-      Array.from({ length: perLetter }, (_, column) => {
-        const pair = [letter, at(known, row * perLetter + column)];
-        return column % 2 === 0 ? pair : pair.reverse();
+      Array.from({ length: each }, (_, step) => {
+        const other = at(known, row * each + step);
+        return step % 2 === 0 ? letter + other : other + letter;
       }),
     ),
   };
 }
 
-const olderWords = (index: number) =>
-  fathaLessons
-    .slice(0, index)
-    .flatMap(({ words }) => words)
-    .toReversed();
+function combinationsOf(id: string): Combinations[] {
+  const { newSyllables: fresh, pairs } = course[positionOf(id)];
+  const known = knownBefore(id);
+  const combinations: Combinations[] = [];
+
+  if (pairs.length > 0) {
+    combinations.push({
+      kind: "pairs",
+      columns: 4,
+      items: pairs.flatMap(([one, other]) => [
+        one,
+        other,
+        one + other,
+        other + one,
+      ]),
+    });
+  }
+  if (fresh.length > 0) combinations.push(together(fresh));
+  // Les paires mélangent déjà les nouvelles lettres avec les anciennes.
+  if (fresh.length > 0 && known.length > 0 && pairs.length === 0) {
+    combinations.push(withKnown(fresh, known));
+  }
+  return combinations;
+}
 
 /** Dans un autre ordre que la construction, pour ne pas réciter. */
 const shuffled = (words: ReadingWord[]) => [
@@ -128,83 +158,71 @@ const shuffled = (words: ReadingWord[]) => [
   ...words.slice(0, 2),
 ];
 
-export function buildPage(index: number): LessonPage {
-  const { newLetters, pairs, words, rereadings } = fathaLessons[index];
-  const known = knownBefore(index);
-  const combinations: Combinations[] = [];
+const wordsBefore = (id: string) =>
+  course.slice(0, positionOf(id)).flatMap(({ words }) => words);
 
-  if (newLetters.length > 0) combinations.push(together(newLetters));
-  if (newLetters.length > 0 && known.length > 0) {
-    combinations.push(withKnown(newLetters, known));
-  }
-  if (pairs.length > 0) {
-    combinations.push({
-      kind: "pairs",
-      columns: 4,
-      items: pairs.flatMap(([light, other]) => [
-        [light],
-        [other],
-        [light, other],
-        [other, light],
-      ]),
-    });
-  }
-
+export function buildPage(id: string): LessonPage {
+  const { newSyllables, words, rereadings } = course[positionOf(id)];
   const own = [...shuffled(words), ...rereadings];
   const missing = Math.max(0, READ_SIZE - own.length);
-  const older = olderWords(index).filter((word) => !own.includes(word));
+  const older = wordsBefore(id)
+    .toReversed()
+    .filter((word) => !own.includes(word));
+
   return {
-    letters: newLetters,
-    combinations,
-    build: words.filter(({ letters }) => letters.length > 2),
+    newSyllables,
+    combinations: combinationsOf(id),
+    build: words
+      .map((word) => ({ word, syllables: syllablesOf(word.text) }))
+      .filter(({ syllables }) => syllables.length > 2)
+      .map(({ word, syllables }) => ({
+        word,
+        parts: syllables.slice(0, -1).map((_, index) => {
+          const start = syllables.slice(0, index + 1);
+          return { shown: startOf(start), text: start.join("") };
+        }),
+      })),
     read: [...own, ...older.slice(0, missing)],
   };
 }
 
 /** Le test d'une leçon, sans la révision qui dépend de l'élève. */
-export function buildTest(index: number): Question[] {
-  const { newLetters, pairs, words, rereadings } = fathaLessons[index];
-  const known = knownBefore(index);
-  const pool = [...newLetters, ...known];
-  const fresh = newLetters.length > 0 ? together(newLetters).items : [];
-  const mixed =
-    newLetters.length > 0 && known.length > 0
-      ? withKnown(newLetters, known).items
-      : [];
-  // Une combinaison sur cinq : les lettres et les places varient.
-  const sample = (items: LetterId[][], size: number) =>
-    items.filter((_, position) => position % 5 === 0).slice(0, size);
+export function buildTest(id: string): Question[] {
+  const { newSyllables, pairs, words, rereadings } = course[positionOf(id)];
+  const pool = [...newSyllables, ...knownBefore(id)];
 
   return [
-    ...[...sample(fresh, 3), ...sample(mixed, 3)].map((ids) =>
-      makeQuestion(ids, pool),
-    ),
-    ...pairs.map((pair) => makeQuestion(pair, pair)),
+    ...pairs.map((pair) => makeQuestion(pair.join(""), pair)),
+    ...combinationsOf(id)
+      .filter(({ kind }) => kind !== "pairs")
+      // Une combinaison sur cinq : les lettres et les places varient.
+      .flatMap(({ items }) =>
+        items.filter((_, position) => position % 5 === 0).slice(0, 3),
+      )
+      .map((text) => makeQuestion(text, pool)),
     ...[...shuffled(words), ...rereadings]
       .slice(0, TEST_WORDS)
-      .map((word) => makeQuestion(word.letters, pool, word)),
+      .map((word) => makeQuestion(word.text, pool, word)),
   ];
 }
 
 /** D'abord ce que l'élève a raté, puis des mots des leçons d'avant. */
-export function buildReview(index: number, missed: string[]): Question[] {
-  if (index === 0) return [];
-  const known = knownBefore(index);
-  const current = new Set(buildTest(index).map(({ text }) => text));
-  const words = fathaLessons.slice(0, index).flatMap((lesson) => lesson.words);
+export function buildReview(id: string, missed: string[]): Question[] {
+  const known = knownBefore(id);
+  const current = new Set(buildTest(id).map(({ text }) => text));
+  const words = wordsBefore(id);
   const older = words
-    .filter((_, position) => position % 4 === index % 4)
+    .filter((_, index) => index % 4 === positionOf(id) % 4)
     .concat(words)
-    .map(({ letters }) => textOf(letters));
+    .map(({ text }) => text);
 
   return [...new Set([...missed, ...older])]
     .filter((text) => !current.has(text))
-    .map((text) => ({ text, letters: lettersIn(text) }))
-    .filter(({ letters }) => letters.every((id) => known.includes(id)))
+    .filter((text) => syllablesOf(text).every((part) => known.includes(part)))
     .slice(0, REVIEW_SIZE)
-    .map(({ text, letters }) =>
+    .map((text) =>
       makeQuestion(
-        letters,
+        text,
         known,
         words.find((word) => word.text === text),
       ),

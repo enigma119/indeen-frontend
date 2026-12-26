@@ -6,8 +6,9 @@ import {
   readingOf,
   signGlyph,
   sound,
-  textOf,
+  syllable,
   type Text,
+  type Vowel,
 } from "./helpers";
 
 /** Une case à toucher : ce qui est écrit et comment on le lit. */
@@ -24,13 +25,12 @@ export type LessonSection = {
   later?: boolean;
 };
 
-/** Les 28 lettres avec la fatha, comme sur une page de livre. */
-const allLetters = (): Example[] =>
-  letters.map(({ id, heavy }) => ({
-    text: textOf([id]),
-    reading: readingOf([id]),
-    heavy,
-  }));
+/** Les 28 lettres avec une même voyelle. */
+const allLetters = (vowel: Vowel): Example[] =>
+  letters.map(({ id, heavy }) => {
+    const text = syllable(id, vowel);
+    return { text, reading: readingOf(text), heavy };
+  });
 
 const example = (text: string, reading: string): Example => ({
   text,
@@ -129,11 +129,34 @@ export const fathaIntro: LessonSection[] = [
         "A small slanted stroke, above the letter. Open your mouth and say “a”, very short.",
       ],
       [
-        "Avec les lettres lourdes, en jaune, le « a » devient plus grave.",
-        "With the heavy letters, in yellow, the “a” gets deeper.",
+        "Avec les lettres lourdes, en orange, le « a » devient plus grave.",
+        "With the heavy letters, in orange, the “a” gets deeper.",
       ],
     ),
-    examples: allLetters(),
+    examples: allLetters("a"),
+  },
+];
+
+export const kasraIntro: LessonSection[] = [
+  {
+    id: "kasra",
+    title: pair(["La kasra : « i »", "The kasra: “i”"]),
+    glyph: signGlyph("bi"),
+    text: texts(
+      [
+        "Le même petit trait que la fatha, mais sous la lettre. Étire les lèvres et dis « i », très court.",
+        "The same small stroke as the fatha, but below the letter. Stretch your lips and say “i”, very short.",
+      ],
+      [
+        "Avec l'Alif, la hamza descend aussi sous la lettre : إِ.",
+        "With the Alif, the hamza also moves below the letter: إِ.",
+      ],
+      [
+        "Les lettres lourdes, en orange, restent lourdes, mais moins qu'avec la fatha.",
+        "The heavy letters, in orange, stay heavy, but less than with the fatha.",
+      ],
+    ),
+    examples: allLetters("i"),
   },
 ];
 

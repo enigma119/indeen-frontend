@@ -9,8 +9,8 @@ import { buildReview, type Question } from "@/lib/reading";
 import { ArabicText } from "./arabic-text";
 
 type Props = {
-  /** Position de la leçon dans l'étape, à partir de 0. */
-  index: number;
+  /** La leçon, par exemple « fatha-3 ». */
+  id: string;
   questions: Question[];
   locale: Locale;
   messages: {
@@ -30,7 +30,7 @@ const PASS_RATE = 0.8;
 
 /** Toutes les questions sur une page. La révision suit, selon les erreurs. */
 export function LessonTest({
-  index,
+  id,
   questions,
   locale,
   messages,
@@ -49,9 +49,9 @@ export function LessonTest({
     setAnswers([...answers, firstTry]);
     if (count < total) return;
     const chosen =
-      review.length === 0 ? buildReview(index, getProgress().missed) : [];
+      review.length === 0 ? buildReview(id, getProgress().missed) : [];
     if (chosen.length > 0) setReview(chosen);
-    else finishLesson(`fatha-${index + 1}`);
+    else finishLesson(id);
   };
 
   const list = (items: Question[]) => (

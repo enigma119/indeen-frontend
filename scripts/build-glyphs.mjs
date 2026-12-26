@@ -49,7 +49,7 @@ const ALPHABET = {
 };
 
 /** Les signes présentés avant la lecture. */
-const SIGNS = { ba: "بَ", b: "بْ", baa: "بَا", ban: "بًا", bba: "بَّ" };
+const SIGNS = { ba: "بَ", bi: "بِ", b: "بْ", baa: "بَا", ban: "بًا", bba: "بَّ" };
 
 const isMark = (char) => /\p{M}/u.test(char);
 

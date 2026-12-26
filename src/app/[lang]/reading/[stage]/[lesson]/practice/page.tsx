@@ -5,33 +5,31 @@ import {
   nextLinkStyle,
 } from "@/components/reading/exercise-layout";
 import { LessonTest } from "@/components/reading/lesson-test";
-import { fathaLessons } from "@/content/reading/fatha";
-import { fathaParams, findFathaIndex } from "@/content/reading/fatha-params";
+import { findLesson, lessonParams } from "@/content/reading/stage-params";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { format } from "@/i18n/format";
 import { buildTest } from "@/lib/reading";
 
-type Props = PageProps<"/[lang]/reading/fatha/[lesson]/practice">;
+type Props = PageProps<"/[lang]/reading/[stage]/[lesson]/practice">;
 
-export const generateStaticParams = fathaParams;
+export const generateStaticParams = lessonParams;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [index, { reading, meta }] = await Promise.all([
-    findFathaIndex(params),
+  const [{ number }, { reading, meta }] = await Promise.all([
+    findLesson(params),
     getDictionary(),
   ]);
-  const title = format(reading.page.testTitle, { number: index + 1 });
+  const title = format(reading.page.testTitle, { number });
   return { title: `${title} | ${meta.title}` };
 }
 
-export default async function FathaTestPage({ params }: Props) {
-  const [index, locale, { reading, lesson }] = await Promise.all([
-    findFathaIndex(params),
+export default async function ReadingTestPage({ params }: Props) {
+  const [found, locale, { reading, lesson }] = await Promise.all([
+    findLesson(params),
     getLocale(),
     getDictionary(),
   ]);
-  const number = index + 1;
-  const isLast = number === fathaLessons.length;
+  const { id, stage, number, isLast, nextPath } = found;
   const path = `/${locale}/reading`;
 
   return (
@@ -39,27 +37,31 @@ export default async function FathaTestPage({ params }: Props) {
       wide
       title={format(reading.page.testTitle, { number })}
       back={{
-        href: `${path}/fatha/${number}`,
+        href: `${path}/${stage.id}/${number}`,
         label: reading.page.backToLesson,
       }}
     >
       <p className="mb-4 text-lg">{reading.page.testHint}</p>
       <LessonTest
-        index={index}
-        questions={buildTest(index)}
+        id={id}
+        questions={buildTest(id)}
         locale={locale}
         messages={{
           ...reading,
           ...lesson,
           review: reading.page.review,
-          well: isLast ? reading.stageDone : reading.well,
+          well: isLast ? stage.done[locale] : reading.well,
         }}
       >
         <Link
           href={isLast ? path : `${path}/fatha/${number + 1}`}
           className={nextLinkStyle}
         >
-          {isLast ? reading.back : reading.nextLesson}
+          {!isLast
+            ? reading.nextLesson
+            : nextPath
+              ? reading.nextStage
+              : reading.back}
         </Link>
       </LessonTest>
     </ExerciseLayout>

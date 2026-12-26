@@ -1,53 +1,15 @@
-import type { Localized } from "@/i18n/config";
 import type { LetterId } from "../alphabet/letters";
-import { lettersIn, pair, type Text } from "./helpers";
+import { letterOf, pair, syllable, syllablesOf } from "./helpers";
+import { fathaIntro } from "./lessons";
+import { lesson, withVowel, word, type Stage } from "./stage";
 
-export type ReadingWord = {
-  letters: LetterId[];
-  text: string;
-  translation: Localized;
-  surah: number;
-  verse: number;
-};
-
-export type FathaLesson = {
-  title: Localized;
-  /** Les lettres qui arrivent dans cette leçon. */
-  newLetters: LetterId[];
-  /** Des sons voisins à ne pas confondre : le léger, puis l'autre. */
-  pairs: [LetterId, LetterId][];
-  /** Construits lettre par lettre, puis lus en entier. */
-  words: ReadingWord[];
-  /** Lus en entier, sans construction. */
-  rereadings: ReadingWord[];
-};
-
-const word = (
-  text: string,
-  translation: Text,
-  surah: number,
-  verse: number,
-): ReadingWord => ({
-  letters: lettersIn(text),
-  text,
-  translation: pair(translation),
-  surah,
-  verse,
-});
-
-const lesson = (title: Text, content: Partial<FathaLesson>): FathaLesson => ({
-  title: pair(title),
-  newLetters: [],
-  pairs: [],
-  words: [],
-  rereadings: [],
-  ...content,
-});
+const fatha = (...ids: LetterId[]) => withVowel("a", ids);
 
 /** Du plus facile au plus difficile pour un francophone ou un anglophone. */
 const withNewLetters = [
+  // Le Coran n'a presque pas d'autre mot avec ces sept lettres et la fatha.
   lesson(["Les sons faciles", "Easy sounds"], {
-    newLetters: ["alif", "ba", "ta", "kaf", "lam", "mim", "nun"],
+    newSyllables: fatha("alif", "ba", "ta", "kaf", "lam", "mim", "nun"),
     words: [
       word("لَكَ", ["pour toi", "for you"], 2, 30),
       word(
@@ -57,7 +19,6 @@ const withNewLetters = [
         187,
       ),
       word("أَكَلَ", ["il a mangé", "he ate"], 5, 3),
-      word("كَتَمَ", ["il a caché", "he hid"], 2, 140),
     ],
   }),
   lesson(
@@ -66,59 +27,53 @@ const withNewLetters = [
       "Letters that do not join, and Ya",
     ],
     {
-      newLetters: ["dal", "ra", "zay", "waw", "ya"],
+      newSyllables: fatha("dal", "ra", "zay", "waw", "ya"),
       words: [
-        word("أَمَرَ", ["il a ordonné", "he commanded"], 2, 27),
-        word("تَرَكَ", ["il a laissé", "he left behind"], 2, 180),
-        word("نَزَلَ", ["il est descendu", "he came down"], 17, 105),
-        word("وَرَدَ", ["il est arrivé à", "he arrived at"], 28, 23),
+        word("تَرَ", ["tu vois", "you see"], 2, 243),
         word("بَدَأَ", ["il a commencé", "he began"], 29, 20),
+        word("وَلَكَ", ["et pour toi", "and for you"], 28, 9),
+        word("وَزَرَ", ["un refuge", "a refuge"], 75, 11),
       ],
     },
   ),
   lesson(["Encore des sons connus", "More familiar sounds"], {
-    newLetters: ["sin", "shin", "fa", "ha", "jim"],
+    newSyllables: fatha("sin", "shin", "fa", "ha", "jim"),
     words: [
-      word("وَجَدَ", ["il a trouvé", "he found"], 3, 37),
-      word("كَسَبَ", ["il a acquis", "he earned"], 2, 81),
-      word("شَكَرَ", ["il a remercié", "he gave thanks"], 27, 40),
+      word("سَكَنَ", ["il repose", "it rests"], 6, 13),
+      word("وَهَبَ", ["il a donné", "he gave"], 14, 39),
       word("كَفَرَ", ["il a rejeté la foi", "he rejected faith"], 2, 102),
-      word("سَأَلَ", ["il a demandé", "he asked"], 70, 1),
+      word("هَلَكَ", ["il est mort", "he died"], 4, 176),
+      word("نَفَرَ", ["il est parti en groupe", "he set out in a group"], 9, 122),
     ],
   }),
   lesson(["De nouveaux sons", "New sounds"], {
-    newLetters: ["tha", "dhal", "kha", "ghayn", "qaf"],
+    newSyllables: fatha("tha", "dhal", "kha", "ghayn", "qaf"),
     words: [
       word("خَلَقَ", ["il a créé", "he created"], 2, 29),
-      word("أَخَذَ", ["il a pris", "he took"], 3, 81),
-      word("بَلَغَ", ["il a atteint", "he reached"], 6, 19),
-      word("ذَهَبَ", ["il est parti", "he went away"], 2, 17),
       word("دَخَلَ", ["il est entré", "he entered"], 3, 37),
+      word("سَبَقَ", ["il a précédé", "it came before"], 8, 68),
+      word("غَفَرَ", ["il a pardonné", "he forgave"], 36, 27),
+      word("مَثَلَ", ["l'exemple", "the example"], 3, 59),
     ],
   }),
   lesson(["Le milieu de la gorge", "The middle of the throat"], {
-    newLetters: ["hha", "ayn"],
+    newSyllables: fatha("hha", "ayn"),
     words: [
       word("مَعَ", ["avec", "with"], 2, 43),
       word("جَعَلَ", ["il a fait", "he made"], 2, 22),
       word("فَتَحَ", ["il a ouvert", "he opened"], 2, 76),
-      word("وَعَدَ", ["il a promis", "he promised"], 4, 95),
-      word("رَفَعَ", ["il a élevé", "he raised"], 13, 2),
+      word("جَمَعَ", ["il a amassé", "he gathered"], 104, 2),
+      word("رَجَعَ", ["il est revenu", "he returned"], 7, 150),
     ],
   }),
   lesson(["Les autres lettres lourdes", "The other heavy letters"], {
-    newLetters: ["sad", "dad", "tta", "zza"],
+    newSyllables: fatha("sad", "dad", "tta", "zza"),
     words: [
-      word(
-        "ضَرَبَ",
-        ["il a frappé, il a cité", "he struck, he set forth"],
-        14,
-        24,
-      ),
       word("صَدَقَ", ["il a dit vrai", "he told the truth"], 3, 95),
-      word("ظَهَرَ", ["il est apparu", "he appeared"], 6, 151),
-      word("صَبَرَ", ["il a patienté", "he was patient"], 42, 43),
-      word("ظَلَمَ", ["il a été injuste", "he did wrong"], 2, 231),
+      word("فَطَرَ", ["il a créé", "he brought into being"], 6, 79),
+      word("تَضَعَ", ["elle dépose", "it lays down"], 47, 4),
+      word("بَطَنَ", ["il est caché", "it is hidden"], 6, 151),
+      word("نَكَصَ", ["il a reculé", "he turned back"], 8, 48),
     ],
   }),
 ];
@@ -128,45 +83,72 @@ const HARD: LetterId[] = ["sad", "dad", "tta", "zza", "hha", "qaf"];
 
 const allWords = withNewLetters.flatMap(({ words }) => words);
 
-export const fathaLessons: FathaLesson[] = [
-  ...withNewLetters,
-  lesson(["Ne pas confondre", "Do not mix them up"], {
-    pairs: [
-      ["sin", "sad"],
-      ["ta", "tta"],
-      ["dal", "dad"],
-      ["dhal", "zza"],
-      ["ha", "hha"],
-      ["kaf", "qaf"],
-    ],
-    rereadings: allWords.filter(({ letters }) =>
-      letters.some((id) => HARD.includes(id)),
-    ),
-  }),
-  lesson(["Mots de trois lettres", "Three-letter words"], {
-    // Un mot sur trois, en trois passages : les leçons se mélangent.
-    rereadings: [0, 1, 2]
-      .flatMap((start) => allWords.filter((_, index) => index % 3 === start))
-      .filter(({ letters }) => letters.length === 3),
-  }),
-  lesson(["Mots de quatre lettres", "Four-letter words"], {
-    words: [
-      word("وَخَلَقَ", ["et il a créé", "and he created"], 4, 1),
-      word("وَجَعَلَ", ["et il a fait", "and he made"], 5, 60),
-      word("فَسَجَدَ", ["puis il s'est prosterné", "then he bowed down"], 15, 30),
-      word("وَرَفَعَ", ["et il a élevé", "and he raised"], 2, 253),
-      word("فَخَرَجَ", ["puis il est sorti", "then he went out"], 19, 11),
-      word("وَأَخَذَ", ["et il a pris", "and he took"], 7, 150),
-    ],
-    rereadings: [
-      word("وَمَكَرَ", ["et il a rusé", "and he plotted"], 3, 54),
-      word("وَذَكَرَ", ["et il a évoqué", "and he remembered"], 33, 21),
-      word("سَأَلَكَ", ["il t'a demandé", "he asked you"], 2, 186),
-      word("وَجَمَعَ", ["et il a amassé", "and he gathered"], 70, 18),
-      word("خَلَقَكَ", ["il t'a créé", "he created you"], 18, 37),
-      word("وَضَرَبَ", ["et il a cité", "and he set forth"], 16, 76),
-      word("وَوَجَدَ", ["et il a trouvé", "and he found"], 18, 86),
-      word("وَوَضَعَ", ["et il a posé", "and he set down"], 55, 7),
-    ],
-  }),
+const pairs: [LetterId, LetterId][] = [
+  ["sin", "sad"],
+  ["ta", "tta"],
+  ["dal", "dad"],
+  ["dhal", "zza"],
+  ["ha", "hha"],
+  ["kaf", "qaf"],
 ];
+
+export const fathaStage: Stage = {
+  id: "fatha",
+  title: pair(["La fatha", "The fatha"]),
+  summary: pair([
+    "Le son « a », de la première lettre aux mots de quatre lettres.",
+    "The sound “a”, from the first letter to four-letter words.",
+  ]),
+  discover: pair([
+    "La fatha sur les 28 lettres",
+    "The fatha on all 28 letters",
+  ]),
+  intro: fathaIntro,
+  done: pair([
+    "Bravo, tu lis des mots de quatre lettres avec la fatha !",
+    "Well done, you can read four-letter words with the fatha!",
+  ]),
+  lessons: [
+    ...withNewLetters,
+    lesson(["Ne pas confondre", "Do not mix them up"], {
+      pairs: pairs.map(([light, other]) => [
+        syllable(light, "a"),
+        syllable(other, "a"),
+      ]),
+      rereadings: allWords.filter(({ text }) =>
+        syllablesOf(text).some((part) => HARD.includes(letterOf(part).id)),
+      ),
+    }),
+    lesson(["Mots de trois lettres", "Three-letter words"], {
+      // Un mot sur trois, en trois passages : les leçons se mélangent.
+      rereadings: [0, 1, 2]
+        .flatMap((start) => allWords.filter((_, index) => index % 3 === start))
+        .filter(({ text }) => syllablesOf(text).length === 3),
+    }),
+    lesson(["Mots de quatre lettres", "Four-letter words"], {
+      words: [
+        word("وَخَلَقَ", ["et il a créé", "and he created"], 4, 1),
+        word("وَجَعَلَ", ["et il a fait", "and he made"], 5, 60),
+        word("وَدَخَلَ", ["et il est entré", "and he entered"], 12, 36),
+        word("فَغَفَرَ", ["alors il a pardonné", "so he forgave"], 28, 16),
+        word("مَنَعَكَ", ["il t'a empêché", "he prevented you"], 7, 12),
+        word("ظَلَمَكَ", ["il t'a fait du tort", "he wronged you"], 38, 24),
+      ],
+      rereadings: [
+        word("خَلَقَكَ", ["il t'a créé", "he created you"], 18, 37),
+        word("وَنَفَخَ", ["et il a insufflé", "and he breathed"], 32, 9),
+        word("فَجَمَعَ", ["puis il a réuni", "then he gathered"], 20, 60),
+        word("وَبَدَأَ", ["et il a commencé", "and he began"], 32, 7),
+        word("فَوَهَبَ", ["puis il a donné", "then he gave"], 26, 21),
+        word("وَنَذَرَ", ["et que nous laissions", "and that we leave"], 7, 70),
+        word("فَرَجَعَ", ["puis il est revenu", "then he returned"], 20, 86),
+        word(
+          "وَكَفَرَ",
+          ["et il a rejeté la foi", "and he rejected faith"],
+          88,
+          23,
+        ),
+      ],
+    }),
+  ],
+};

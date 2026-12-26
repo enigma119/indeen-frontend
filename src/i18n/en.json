@@ -105,9 +105,6 @@
     "back": "The path",
     "begin": "To begin",
     "stage": "Stage {number}",
-    "fatha": "The fatha",
-    "fathaSummary": "The sound “a”, from the first letter to four-letter words.",
-    "discover": "The fatha on all 28 letters",
     "lesson": "Lesson {number}",
     "lessonDone": "Lesson finished",
     "next": "Continue",
@@ -121,7 +118,6 @@
     "later": "For later",
     "soon": "What comes next",
     "soonList": [
-      "The kasra",
       "The damma",
       "Review of the three vowels",
       "The long vowels",
@@ -137,7 +133,6 @@
     "retry": "Do this lesson once more before moving on: it will be easier.",
     "nextLesson": "Next lesson",
     "saved": "Your progress stays on this device.",
-    "stageDone": "Well done, you can read four-letter words with the fatha!",
     "page": {
       "letters": "The letters",
       "combine": "Two by two",
@@ -145,7 +140,7 @@
       "known": "With the letters you already know",
       "pairs": "Compare the two sounds, then read them together",
       "build": "Build the words",
-      "buildHint": "Read each row from right to left.",
+      "buildHint": "Each box adds one letter, from right to left.",
       "read": "Read the words",
       "readHint": "Read each whole word. If you are stuck, tap it.",
       "pageHint": "Read out loud, from right to left. Tap a box to enlarge it and hear it.",
@@ -158,7 +153,8 @@
       "testHint": "Read each word out loud, then choose the right reading.",
       "review": "Review",
       "backToLesson": "Read the lesson again"
-    }
+    },
+    "nextStage": "Next stage"
   },
   "signs": {
     "title": "The types of vowels",

@@ -31,10 +31,11 @@ Les 28 lettres sont décrites dans `src/content/alphabet/letters.ts` : nom, son,
 
 ## Le parcours de lecture
 
-Le parcours suit un syllabus en étapes : un seul signe à la fois, puis des combinaisons, puis de vrais mots du Coran. Les leçons de la fatha sont dans `src/content/reading/fatha.ts`.
+Le parcours suit un syllabus en étapes : un seul signe à la fois, puis des combinaisons, puis de vrais mots du Coran. Chaque étape a son fichier dans `src/content/reading` : `fatha.ts`, `kasra.ts`. `stages.ts` donne leur ordre.
 
 - Une leçon ne déclare que ses nouvelles lettres et ses mots. `src/lib/reading.ts` en déduit la page, le test et les révisions. Un test refuse un mot qui contient une lettre pas encore apprise.
 - Une leçon tient sur une seule page, comme dans un livre : on la lit seul, ou avec un professeur qui partage son écran. Le test est à part et facultatif.
+- Les mots sont choisis par nous dans le Coran, pas repris d'un manuel. Les textes, l'ordre des lettres et la mise en page sont aussi les nôtres.
 - Chaque mot existe dans le Coran et porte la référence d'un verset. Il est montré seul, dans l'orthographe courante.
 - Les leçons finies et les réponses ratées sont gardées dans le navigateur (`localStorage`), en attendant les comptes.
 
