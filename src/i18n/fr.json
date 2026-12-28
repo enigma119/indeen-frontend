@@ -55,9 +55,10 @@
     "heavy": "Lettre lourde",
     "listen": "Écouter {name}",
     "voice": {
+      "recorded": "Voix créée par IA, en attendant celle du maître.",
+      "failed": "Le son n'a pas pu se charger. Vérifie ta connexion et touche la case de nouveau.",
       "temporary": "Voix automatique de ton appareil, en attendant celle du maître.",
-      "noVoice": "Cet appareil n'a pas de voix arabe. Essaie sur un téléphone, ou avec le navigateur Edge sur ordinateur.",
-      "soon": "La voix du maître arrive bientôt pour les mots. Lis à voix haute, avec toutes les voyelles."
+      "noVoice": "Cet appareil n'a pas de voix arabe. Essaie sur un téléphone, ou avec le navigateur Edge sur ordinateur."
     },
     "previous": "Lettre d'avant",
     "next": "Lettre suivante",
