@@ -134,8 +134,8 @@ export const fathaIntro: LessonSection[] = [
         "With the heavy letters, in orange, the “a” gets deeper.",
       ],
       [
-        "Le ر est épais avec la fatha : le fond de la langue se lève. Dans les leçons, il est alors écrit en bleu.",
-        "The ر is thick with the fatha: the back of the tongue rises. In the lessons, it is then written in blue.",
+        "Le ر est épais avec la fatha : le fond de la langue se lève. Sa case est donc en orange.",
+        "The ر is thick with the fatha: the back of the tongue rises. So its box is orange.",
       ],
     ),
     examples: allLetters("a"),
@@ -161,8 +161,8 @@ export const kasraIntro: LessonSection[] = [
         "The heavy letters, in orange, stay heavy, but less than with the fatha.",
       ],
       [
-        "Le ر devient fin avec la kasra : la langue reste basse. Il n'est donc plus en bleu.",
-        "The ر becomes thin with the kasra: the tongue stays low. So it is no longer in blue.",
+        "Le ر devient fin avec la kasra : la langue reste basse. Sa case n'est donc plus en orange.",
+        "The ر becomes thin with the kasra: the tongue stays low. So its box is no longer orange.",
       ],
     ),
     examples: allLetters("i"),
@@ -188,8 +188,8 @@ export const dammaIntro: LessonSection[] = [
         "With the heavy letters, in orange, the “u” gets deeper.",
       ],
       [
-        "Le ر redevient épais avec la damma, comme avec la fatha. Il est donc en bleu.",
-        "The ر is thick again with the damma, as with the fatha. So it is in blue.",
+        "Le ر redevient épais avec la damma, comme avec la fatha. Sa case est donc en orange.",
+        "The ر is thick again with the damma, as with the fatha. So its box is orange.",
       ],
     ),
     examples: allLetters("u"),

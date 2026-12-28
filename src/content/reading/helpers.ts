@@ -72,27 +72,6 @@ const THICK_RA = /ر(?=[\u064E\u064F])/;
 export const isHeavy = (syllable: string) =>
   letterOf(syllable).heavy || THICK_RA.test(syllable);
 
-export type InkPart = { letters: string; thick: boolean };
-
-/**
- * Les lettres sans leurs voyelles, coupées autour de chaque ر épais. Un liant
- * invisible garde la forme attachée de part et d'autre de la coupure.
- */
-export function inkParts(text: string): InkPart[] {
-  const parts: InkPart[] = [];
-  for (const piece of text.split(/(ر(?=[\u064E\u064F]))/)) {
-    const letters = piece.replace(/[\u064B-\u0652]/g, "");
-    if (!letters) continue;
-    const thick = piece === "ر";
-    const before = parts.at(-1);
-    if (thick && before && letterOf(before.letters.at(-1)!).joinsNext) {
-      before.letters += "\u200D";
-      parts.push({ letters: `\u200D${letters}`, thick });
-    } else parts.push({ letters, thick });
-  }
-  return parts;
-}
-
 /** Un début de mot : le trait montre que la suite s'attache, comme كَتَـ. */
 export const startOf = (syllables: string[]) =>
   syllables.join("") + (letterOf(syllables.at(-1)!).joinsNext ? "ـ" : "");

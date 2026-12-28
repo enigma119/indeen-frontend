@@ -1,4 +1,4 @@
-import { inkParts } from "@/content/reading/helpers";
+const MARKS = /[\u064B-\u0652]/g;
 
 type Props = { text: string; className?: string };
 
@@ -7,7 +7,6 @@ type Props = { text: string; className?: string };
  * couleur, et les mêmes lettres sans voyelles le recouvrent à l'encre : le
  * navigateur garde ainsi les lettres attachées. Sans crénage, car la police
  * rapproche certaines lettres selon leur voyelle et décalerait les deux couches.
- * Le ر épais a sa propre couleur, comme dans les livres de tajwid.
  */
 export function ArabicText({ text, className = "" }: Props) {
   return (
@@ -17,15 +16,11 @@ export function ArabicText({ text, className = "" }: Props) {
       className={`relative inline-block font-arabic whitespace-nowrap [font-kerning:none] ${className}`}
     >
       <span className="text-coral">{text}</span>
-      <span aria-hidden data-ink className="absolute inset-0 text-ink">
-        {inkParts(text).map(({ letters, thick }, index) => (
-          <span
-            key={index}
-            data-letters={letters}
-            className={`before:content-[attr(data-letters)] ${thick ? "text-thick" : ""}`}
-          />
-        ))}
-      </span>
+      <span
+        aria-hidden
+        data-letters={text.replace(MARKS, "")}
+        className="absolute inset-0 text-ink before:content-[attr(data-letters)]"
+      />
     </span>
   );
 }

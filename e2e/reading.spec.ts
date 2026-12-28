@@ -123,11 +123,11 @@ test("les lettres recouvrent exactement le mot en couleur", async ({
   for (const lesson of lessons) {
     await page.goto(`/fr/reading/${lesson}`);
     await page.evaluate(() => document.fonts.ready);
-    const shifted = await page.locator("[data-ink]").evaluateAll((spans) =>
+    const shifted = await page.locator("[data-letters]").evaluateAll((spans) =>
       spans.flatMap((span) => {
         const word = span.previousElementSibling as HTMLElement;
         const probe = word.cloneNode() as HTMLElement;
-        probe.innerHTML = span.innerHTML;
+        probe.textContent = span.getAttribute("data-letters");
         // Hors du texte : sinon ses lettres s'attachent à celles du mot.
         probe.style.position = "absolute";
         word.after(probe);
