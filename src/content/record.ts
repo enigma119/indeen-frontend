@@ -7,7 +7,7 @@ import { voiceId } from "./reading/voices";
 
 /** Tout ce que le maître peut enregistrer. La liste suit les leçons. */
 export function recordItems(locale: Locale) {
-  const syllables = (["a", "i"] as const).flatMap((vowel) =>
+  const syllables = (["a", "i", "u"] as const).flatMap((vowel) =>
     letters.map(({ id }) => syllable(id, vowel)),
   );
   const words = stages.flatMap(({ lessons }) =>

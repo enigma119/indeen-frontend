@@ -60,7 +60,7 @@ test("la fatha mène à la kasra", async ({ page }) => {
   await expect(page).toHaveURL("/fr/reading/kasra");
   await page.getByRole("link", { name: "Commencer la leçon 1" }).click();
   await expect(page).toHaveURL("/fr/reading/kasra/1");
-  await page.goto("/fr/reading/kasra/5");
+  await page.goto("/fr/reading/damma/5");
   await expect(page.getByRole("link", { name: "Étape suivante" })).toHaveCount(
     0,
   );
@@ -116,7 +116,11 @@ test("une réponse ratée revient au test suivant", async ({ page }) => {
 test("les lettres recouvrent exactement le mot en couleur", async ({
   page,
 }) => {
-  for (const lesson of ["fatha/2", "fatha/9", "kasra/3", "kasra/5"]) {
+  test.slow();
+  const lessons = stages.flatMap(({ id, lessons }) =>
+    lessons.map((_, index) => `${id}/${index + 1}`),
+  );
+  for (const lesson of lessons) {
     await page.goto(`/fr/reading/${lesson}`);
     await page.evaluate(() => document.fonts.ready);
     const shifted = await page.locator("[data-letters]").evaluateAll((spans) =>
@@ -156,6 +160,8 @@ test("la lecture tient sur un petit téléphone", async ({ page }) => {
     "/fatha/9/practice",
     "/kasra/3",
     "/kasra/5",
+    "/damma/3",
+    "/damma/5",
   ]) {
     await page.goto(`/en/reading${path}`);
     const overflow = await page.evaluate(
@@ -166,7 +172,7 @@ test("la lecture tient sur un petit téléphone", async ({ page }) => {
 });
 
 test("une leçon inconnue est introuvable", async ({ page }) => {
-  for (const path of ["fatha/0", "fatha/10", "kasra/6"]) {
+  for (const path of ["fatha/0", "fatha/10", "kasra/6", "damma/6"]) {
     await page.goto(`/fr/reading/${path}`);
     await expect(page.getByText("Cette page n'existe pas.")).toBeVisible();
   }

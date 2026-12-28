@@ -65,6 +65,13 @@ export function letterOf(text: string) {
   return letters.find((letter) => letter.char === char)!;
 }
 
+/** Le ر est épais avec la fatha ou la damma, fin avec la kasra. */
+const THICK_RA = /ر(?=[\u064E\u064F])/;
+
+/** Un son lourd : une lettre toujours lourde, ou le ر épais. */
+export const isHeavy = (syllable: string) =>
+  letterOf(syllable).heavy || THICK_RA.test(syllable);
+
 /** Un début de mot : le trait montre que la suite s'attache, comme كَتَـ. */
 export const startOf = (syllables: string[]) =>
   syllables.join("") + (letterOf(syllables.at(-1)!).joinsNext ? "ـ" : "");

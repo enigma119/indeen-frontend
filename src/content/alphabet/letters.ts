@@ -93,7 +93,7 @@ export const letters: Letter[] = [
     ["Comme le « th » anglais de « this ». Le bout de la langue passe à peine entre les dents. Ce n'est pas un Z.", "Like the “th” in “this”. The tip of the tongue just slips between the teeth."],
     ["dhikr", "dhikr"], ["le rappel", "remembrance"]),
   letter("ra", "ر", "tongueTip", ["Râ", "Ra"],
-    ["Un R roulé du bout de la langue, comme en espagnol. Ce n'est pas le R français, qui vient de la gorge.", "A tapped R, with the tip of the tongue, as in Spanish “pero”. It is not the English R."],
+    ["Un R roulé du bout de la langue, comme en espagnol. Ce n'est pas le R français, qui vient de la gorge. Il est épais avec les sons « a » et « ou », et fin avec le son « i ».", "A tapped R, with the tip of the tongue, as in Spanish “pero”. It is not the English R. It is thick with the sounds “a” and “u”, and thin with “i”."],
     ["rabb", "rabb"], ["un seigneur", "a lord"]),
   letter("zay", "ز", "tongueTeeth", ["Zây", "Zay"],
     ["Comme le Z de « zéro ».", "Like the Z in “zero”."],

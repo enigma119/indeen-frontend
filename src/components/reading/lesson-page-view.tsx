@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { letterOf, readingOf, syllablesOf } from "@/content/reading/helpers";
+import { isHeavy, readingOf, syllablesOf } from "@/content/reading/helpers";
 import type { ReadingWord } from "@/content/reading/stage";
 import type { Localized, Locale } from "@/i18n/config";
 import { format } from "@/i18n/format";
@@ -56,8 +56,12 @@ const cellOf = (key: string, spoken: string, text = spoken): Cell => ({
   reading: readingOf(spoken),
 });
 
-const isHeavy = (text: string) =>
-  syllablesOf(text).length === 1 && letterOf(text).heavy;
+const isHeavySound = (text: string) =>
+  syllablesOf(text).length === 1 && isHeavy(text);
+
+/** Tailles de l'arabe : combinaisons et débuts de mots, puis lettres et mots. */
+const small = "text-3xl leading-[3.6rem] sm:text-4xl sm:leading-[4.4rem]";
+const large = "text-4xl leading-[4.4rem] sm:text-5xl sm:leading-[5.6rem]";
 
 /** La leçon entière sur une page, à lire seul ou avec un professeur. */
 export function LessonPageView({
@@ -78,6 +82,12 @@ export function LessonPageView({
     if (voiceOn) say(cell.spoken);
   };
 
+  // « dhoughou » ne tient pas dans une petite case sur un téléphone.
+  const readingSize = (reading: string, size: string) =>
+    size === small && reading.length > 7
+      ? "text-[0.9rem] tracking-tight"
+      : "text-lg";
+
   const tile = (cell: Cell, size: string, style: string, note?: string) => {
     const active = selected?.key === cell.key;
     return (
@@ -93,7 +103,7 @@ export function LessonPageView({
         {/* Masquée, la lecture garde sa place : la page ne bouge pas. */}
         <span
           dir="ltr"
-          className={`mt-2 font-title text-lg leading-tight font-bold sm:text-xl ${
+          className={`mt-2 font-title leading-tight font-bold sm:text-xl sm:tracking-normal ${readingSize(cell.reading[locale], size)} ${
             showReading || active ? "" : "invisible"
           }`}
         >
@@ -110,9 +120,6 @@ export function LessonPageView({
       </button>
     );
   };
-
-  const small = "text-3xl leading-[3.6rem] sm:text-4xl sm:leading-[4.4rem]";
-  const large = "text-4xl leading-[4.4rem] sm:text-5xl sm:leading-[5.6rem]";
 
   return (
     <>
@@ -143,7 +150,7 @@ export function LessonPageView({
                   {tile(
                     cellOf(letter, letter),
                     large,
-                    isHeavy(letter) ? "bg-coral-soft" : "bg-lagoon-soft",
+                    isHeavySound(letter) ? "bg-coral-soft" : "bg-lagoon-soft",
                   )}
                 </li>
               ))}
@@ -170,7 +177,7 @@ export function LessonPageView({
                       {tile(
                         cellOf(`${kind}-${index}`, text),
                         small,
-                        isHeavy(text)
+                        isHeavySound(text)
                           ? "bg-coral-soft"
                           : // Une ligne sur deux change de teinte, pour ne pas se perdre.
                             Math.floor(index / columns) % 2 === 0

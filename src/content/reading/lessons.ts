@@ -2,6 +2,7 @@ import type { Localized } from "@/i18n/config";
 import { letters } from "../alphabet/letters";
 import type { GlyphWord } from "../lessons/types";
 import {
+  isHeavy,
   pair,
   readingOf,
   signGlyph,
@@ -27,9 +28,9 @@ export type LessonSection = {
 
 /** Les 28 lettres avec une même voyelle. */
 const allLetters = (vowel: Vowel): Example[] =>
-  letters.map(({ id, heavy }) => {
+  letters.map(({ id }) => {
     const text = syllable(id, vowel);
-    return { text, reading: readingOf(text), heavy };
+    return { text, reading: readingOf(text), heavy: isHeavy(text) };
   });
 
 const example = (text: string, reading: string): Example => ({
@@ -132,6 +133,10 @@ export const fathaIntro: LessonSection[] = [
         "Avec les lettres lourdes, en orange, le « a » devient plus grave.",
         "With the heavy letters, in orange, the “a” gets deeper.",
       ],
+      [
+        "Le ر est épais avec la fatha : le fond de la langue se lève. Sa case est donc en orange.",
+        "The ر is thick with the fatha: the back of the tongue rises. So its box is orange.",
+      ],
     ),
     examples: allLetters("a"),
   },
@@ -155,8 +160,39 @@ export const kasraIntro: LessonSection[] = [
         "Les lettres lourdes, en orange, restent lourdes, mais moins qu'avec la fatha.",
         "The heavy letters, in orange, stay heavy, but less than with the fatha.",
       ],
+      [
+        "Le ر devient fin avec la kasra : la langue reste basse. Sa case n'est donc plus en orange.",
+        "The ر becomes thin with the kasra: the tongue stays low. So its box is no longer orange.",
+      ],
     ),
     examples: allLetters("i"),
+  },
+];
+
+export const dammaIntro: LessonSection[] = [
+  {
+    id: "damma",
+    title: pair(["La damma : « ou »", "The damma: “u”"]),
+    glyph: signGlyph("bu"),
+    text: texts(
+      [
+        "Un petit signe rond avec une queue, au-dessus de la lettre. Il ressemble à un petit و.",
+        "A small round sign with a tail, above the letter. It looks like a small و.",
+      ],
+      [
+        "Arrondis les lèvres et dis « ou », très court.",
+        "Round your lips and say “u”, as in “put”, very short.",
+      ],
+      [
+        "Avec les lettres lourdes, en orange, le « ou » devient plus grave.",
+        "With the heavy letters, in orange, the “u” gets deeper.",
+      ],
+      [
+        "Le ر redevient épais avec la damma, comme avec la fatha. Sa case est donc en orange.",
+        "The ر is thick again with the damma, as with the fatha. So its box is orange.",
+      ],
+    ),
+    examples: allLetters("u"),
   },
 ];
 

@@ -12,7 +12,7 @@ it("le maître peut enregistrer les lettres, les syllabes et tous les mots", () 
   const items = recordItems("fr");
   const [letters, syllables, recorded, combinations] = items;
   expect(letters.items).toHaveLength(28);
-  expect(syllables.items).toHaveLength(56);
+  expect(syllables.items).toHaveLength(84);
   expect(new Set(recorded.items.map(({ text }) => text))).toEqual(
     new Set(words.map(({ text }) => text)),
   );
@@ -35,5 +35,5 @@ it("chaque son des leçons a son fichier", () => {
   const missing = texts.filter((text) => !existsSync(`public${voiceOf(text)}`));
   expect(missing).toEqual([]);
   // Sans son enregistré, l'appareil prend le relais.
-  for (const text of ["بُ", "بًا", "بَّ"]) expect(voiceOf(text)).toBeNull();
+  for (const text of ["بْ", "بًا", "بَّ"]) expect(voiceOf(text)).toBeNull();
 });

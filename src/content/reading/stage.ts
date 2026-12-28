@@ -24,7 +24,7 @@ export type ReadingLesson = {
 
 /** Une étape du parcours : un signe, expliqué puis travaillé en leçons. */
 export type Stage = {
-  id: "fatha" | "kasra";
+  id: "fatha" | "kasra" | "damma";
   title: Localized;
   summary: Localized;
   /** Le titre de la page qui montre le signe sur les 28 lettres. */

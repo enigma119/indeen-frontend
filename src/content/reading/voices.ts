@@ -6,8 +6,8 @@ export const voiceId = (text: string) =>
     .map((part) => `${letterOf(part).id}-${readingOf(part).en.at(-1)}`)
     .join("_");
 
-/** Seules les lettres avec fatha ou kasra ont un son enregistré. */
+/** Les lettres avec une voyelle courte ont un son enregistré. */
 export const voiceOf = (text: string) =>
-  /^(?:.[\u064E\u0650])+$/.test(text)
+  /^(?:.[\u064E-\u0650])+$/.test(text)
     ? `/audio/reading/${voiceId(text)}.mp3`
     : null;
