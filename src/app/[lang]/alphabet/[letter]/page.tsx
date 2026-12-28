@@ -5,8 +5,7 @@ import { ListenButton } from "@/components/alphabet/listen-button";
 import { MouthDiagram } from "@/components/alphabet/mouth-diagram";
 import { WordArt } from "@/components/lesson/word-art";
 import { getLetter, groups, letters } from "@/content/alphabet/letters";
-import { recordingOf } from "@/content/alphabet/recordings";
-import { spokenText } from "@/content/alphabet/spoken";
+import { recordedLetters, recordingOf } from "@/content/alphabet/recordings";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { format, typeset } from "@/i18n/format";
 import { formOf, indexInWord } from "@/lib/alphabet";
@@ -79,9 +78,13 @@ export default async function LetterPage({ params }: Props) {
                 <ListenButton
                   key={letter.id}
                   recording={recordingOf(letter.id)}
-                  spoken={spokenText(letter)}
                   label={format(alphabet.listen, { name })}
-                  messages={alphabet.voice}
+                  note={
+                    recordedLetters.includes(letter.id)
+                      ? undefined
+                      : alphabet.voice.recorded
+                  }
+                  failed={alphabet.voice.failed}
                 />
               </div>
             </div>

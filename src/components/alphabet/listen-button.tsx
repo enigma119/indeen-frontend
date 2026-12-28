@@ -1,40 +1,33 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { speakArabic } from "@/lib/speech";
+import { useRef, useState } from "react";
 
 type Props = {
-  /** La voix du maître, ou null tant qu'elle n'est pas enregistrée. */
-  recording: string | null;
-  /** Ce que lit la voix de l'appareil en attendant. */
-  spoken: string;
+  recording: string;
   label: string;
-  messages: { temporary: string; noVoice: string };
+  /** Dit d'où vient la voix. Absent quand c'est celle du maître. */
+  note?: string;
+  failed: string;
 };
 
-export function ListenButton({ recording, spoken, label, messages }: Props) {
+export function ListenButton({ recording, label, note, failed }: Props) {
   const audio = useRef<HTMLAudioElement>(null);
-  const [missing, setMissing] = useState(false);
-
-  // Chrome ne charge ses voix qu'après un premier appel.
-  useEffect(() => {
-    if (recording || !window.speechSynthesis) return;
-    window.speechSynthesis.getVoices();
-    return () => window.speechSynthesis.cancel();
-  }, [recording]);
+  const [broken, setBroken] = useState(false);
 
   const play = () => {
-    if (!audio.current) {
-      setMissing(!speakArabic(spoken));
-      return;
-    }
-    audio.current.currentTime = 0;
-    void audio.current.play();
+    const player = audio.current!;
+    setBroken(false);
+    // Après une panne, il faut redemander le fichier.
+    if (player.error) player.load();
+    player.currentTime = 0;
+    player.play().catch((error: DOMException) => {
+      if (error.name !== "AbortError") setBroken(true);
+    });
   };
 
   return (
     <div>
-      {recording && <audio ref={audio} src={recording} preload="auto" />}
+      <audio ref={audio} src={recording} preload="auto" />
       <button
         type="button"
         onClick={play}
@@ -52,9 +45,9 @@ export function ListenButton({ recording, spoken, label, messages }: Props) {
         </svg>
         {label}
       </button>
-      {!recording && (
+      {(broken || note) && (
         <p role="status" className="mt-2">
-          {missing ? messages.noVoice : messages.temporary}
+          {broken ? failed : note}
         </p>
       )}
     </div>
