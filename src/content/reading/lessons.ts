@@ -160,6 +160,29 @@ export const kasraIntro: LessonSection[] = [
   },
 ];
 
+export const dammaIntro: LessonSection[] = [
+  {
+    id: "damma",
+    title: pair(["La damma : « ou »", "The damma: “u”"]),
+    glyph: signGlyph("bu"),
+    text: texts(
+      [
+        "Un petit signe rond avec une queue, au-dessus de la lettre. Il ressemble à un petit و.",
+        "A small round sign with a tail, above the letter. It looks like a small و.",
+      ],
+      [
+        "Arrondis les lèvres et dis « ou », très court.",
+        "Round your lips and say “u”, as in “put”, very short.",
+      ],
+      [
+        "Avec les lettres lourdes, en orange, le « ou » devient plus grave.",
+        "With the heavy letters, in orange, the “u” gets deeper.",
+      ],
+    ),
+    examples: allLetters("u"),
+  },
+];
+
 /** Retrouver un signe à partir de son nom. */
 export const signQuestions = [
   {

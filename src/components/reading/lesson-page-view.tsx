@@ -78,6 +78,10 @@ export function LessonPageView({
     if (voiceOn) say(cell.spoken);
   };
 
+  // « dhoughou » ne tient pas dans une petite case sur un téléphone.
+  const readingSize = (reading: string) =>
+    reading.length > 7 ? "text-[0.9rem] tracking-tight" : "text-lg";
+
   const tile = (cell: Cell, size: string, style: string, note?: string) => {
     const active = selected?.key === cell.key;
     return (
@@ -93,7 +97,7 @@ export function LessonPageView({
         {/* Masquée, la lecture garde sa place : la page ne bouge pas. */}
         <span
           dir="ltr"
-          className={`mt-2 font-title text-lg leading-tight font-bold sm:text-xl ${
+          className={`mt-2 font-title leading-tight font-bold sm:text-xl sm:tracking-normal ${readingSize(cell.reading[locale])} ${
             showReading || active ? "" : "invisible"
           }`}
         >
