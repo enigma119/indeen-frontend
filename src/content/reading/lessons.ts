@@ -2,6 +2,7 @@ import type { Localized } from "@/i18n/config";
 import { letters } from "../alphabet/letters";
 import type { GlyphWord } from "../lessons/types";
 import {
+  isHeavy,
   pair,
   readingOf,
   signGlyph,
@@ -27,9 +28,9 @@ export type LessonSection = {
 
 /** Les 28 lettres avec une même voyelle. */
 const allLetters = (vowel: Vowel): Example[] =>
-  letters.map(({ id, heavy }) => {
+  letters.map(({ id }) => {
     const text = syllable(id, vowel);
-    return { text, reading: readingOf(text), heavy };
+    return { text, reading: readingOf(text), heavy: isHeavy(text) };
   });
 
 const example = (text: string, reading: string): Example => ({
@@ -132,6 +133,10 @@ export const fathaIntro: LessonSection[] = [
         "Avec les lettres lourdes, en orange, le « a » devient plus grave.",
         "With the heavy letters, in orange, the “a” gets deeper.",
       ],
+      [
+        "Le ر est épais avec la fatha : le fond de la langue se lève. Dans les leçons, il est alors écrit en bleu.",
+        "The ر is thick with the fatha: the back of the tongue rises. In the lessons, it is then written in blue.",
+      ],
     ),
     examples: allLetters("a"),
   },
@@ -155,6 +160,10 @@ export const kasraIntro: LessonSection[] = [
         "Les lettres lourdes, en orange, restent lourdes, mais moins qu'avec la fatha.",
         "The heavy letters, in orange, stay heavy, but less than with the fatha.",
       ],
+      [
+        "Le ر devient fin avec la kasra : la langue reste basse. Il n'est donc plus en bleu.",
+        "The ر becomes thin with the kasra: the tongue stays low. So it is no longer in blue.",
+      ],
     ),
     examples: allLetters("i"),
   },
@@ -177,6 +186,10 @@ export const dammaIntro: LessonSection[] = [
       [
         "Avec les lettres lourdes, en orange, le « ou » devient plus grave.",
         "With the heavy letters, in orange, the “u” gets deeper.",
+      ],
+      [
+        "Le ر redevient épais avec la damma, comme avec la fatha. Il est donc en bleu.",
+        "The ر is thick again with the damma, as with the fatha. So it is in blue.",
       ],
     ),
     examples: allLetters("u"),
