@@ -6,11 +6,8 @@ export const voiceId = (text: string) =>
     .map((part) => `${letterOf(part).id}-${readingOf(part).en.at(-1)}`)
     .join("_");
 
-/** Débuts de mots de la damma sans damma : leurs sons arrivent avec les siens. */
-export const awaited = ["يَعِ", "غَنَ", "مَطَ", "نَرِ", "يَصِ", "أَجِ", "وَيَرِ"];
-
-/** Seules les lettres avec fatha ou kasra ont un son. La damma attend les siens. */
+/** Les lettres avec une voyelle courte ont un son enregistré. */
 export const voiceOf = (text: string) =>
-  /^(?:.[\u064E\u0650])+$/.test(text) && !awaited.includes(text)
+  /^(?:.[\u064E-\u0650])+$/.test(text)
     ? `/audio/reading/${voiceId(text)}.mp3`
     : null;
