@@ -139,8 +139,8 @@ test("les lettres recouvrent exactement le mot en couleur", async ({
 });
 
 test("sans voix arabe, l'explication reste à l'écran", async ({ page }) => {
-  await page.goto("/en/reading/fatha");
-  await page.getByRole("button", { name: "ya", exact: false }).last().click();
+  await page.goto("/en/reading/signs");
+  await page.getByRole("button", { name: "bu", exact: false }).last().click();
   await expect(page.getByRole("status")).toContainText("no Arabic voice");
   await expect(page.getByRole("status")).toBeInViewport();
 });
@@ -172,37 +172,22 @@ test("une leçon inconnue est introuvable", async ({ page }) => {
   }
 });
 
-test("l'appareil lit une syllabe, jamais un mot entier", async ({ page }) => {
-  await page.addInitScript(() => {
-    const spoken: string[] = [];
-    Object.assign(window, {
-      spoken,
-      SpeechSynthesisUtterance: class {
-        constructor(public text: string) {}
-      },
-    });
-    Object.defineProperty(window, "speechSynthesis", {
-      value: {
-        getVoices: () => [{ lang: "ar-SA" }],
-        cancel: () => {},
-        speak: ({ text }: { text: string }) => spoken.push(text),
-      },
-    });
-  });
+test("toucher une case joue son enregistrement", async ({ page }) => {
   await page.goto("/fr/reading/fatha/1");
-  const status = page.getByRole("status");
-  await page
+  const kataba = page
     .getByRole("region", { name: "Lis les mots" })
-    .getByRole("button", { name: "كَتَبَ" })
-    .click();
-  await expect(status).toContainText("La voix du maître arrive bientôt");
+    .getByRole("button", { name: "كَتَبَ" });
+  const status = page.getByRole("status");
+  const sound = page.waitForResponse("**/audio/reading/kaf-a_ta-a_ba-a.mp3");
+  await kataba.click();
+  expect((await sound).ok()).toBe(true);
+  await expect(status).toContainText("Voix créée par IA");
+
+  await page.route("**/audio/reading/**", (route) => route.abort());
   await page
     .locator('section[aria-labelledby="letters"]')
     .getByRole("button")
     .nth(1)
     .click();
-  await expect(status).toContainText("Voix automatique");
-  expect(
-    await page.evaluate(() => (window as never as { spoken: string[] }).spoken),
-  ).toEqual(["بَ"]);
+  await expect(status).toContainText("Le son n'a pas pu se charger");
 });

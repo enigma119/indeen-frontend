@@ -55,9 +55,10 @@
     "heavy": "Heavy letter",
     "listen": "Listen to {name}",
     "voice": {
+      "recorded": "AI-generated voice, until the teacher's voice is ready.",
+      "failed": "The sound could not load. Check your connection and tap the box again.",
       "temporary": "Automatic voice from your device, until the teacher's voice is ready.",
-      "noVoice": "This device has no Arabic voice. Try on a phone, or with the Edge browser on a computer.",
-      "soon": "The teacher's voice is coming soon for words. Read out loud, with every vowel."
+      "noVoice": "This device has no Arabic voice. Try on a phone, or with the Edge browser on a computer."
     },
     "previous": "Previous letter",
     "next": "Next letter",
