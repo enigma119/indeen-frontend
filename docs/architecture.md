@@ -20,7 +20,7 @@ Une leçon est un fichier de contenu dans `src/content/lessons`. Les textes exis
 
 ## L'alphabet et les voix
 
-Les 28 lettres sont décrites dans `src/content/alphabet/letters.ts` : nom, son, endroit de la bouche et mot d'exemple. Le son d'une lettre apparaît sur sa fiche dès que son fichier est dans `public/audio/letters` et que la lettre est ajoutée à `recordings.ts`.
+Les 28 lettres sont décrites dans `src/content/alphabet/letters.ts` : nom, son, endroit de la bouche et mot d'exemple. Une fiche joue le son de la lettre avec une fatha, le même que dans les leçons. La voix du maître le remplace dès que son fichier est dans `public/audio/letters` et que la lettre est ajoutée à `recordings.ts`.
 
 ### Ajouter la voix du maître
 
@@ -57,5 +57,5 @@ Supabase est déjà utilisé dans l'ancien projet Indeen, ce qui facilitera la r
 
 - Le texte du Coran n'est jamais modifié. Les couleurs sont un affichage, pas un changement du texte.
 - Aucun livre, vidéo ou dessin d'un tiers dans ce dépôt sans accord écrit. Le dépôt est public.
-- La prononciation s'enseigne avec la voix d'un maître, avec son accord. En attendant, une voix IA lit les leçons et la voix de l'appareil lit l'alphabet, toutes deux annoncées comme automatiques. Aucune voix de synthèse ne récite un verset.
+- La prononciation s'enseigne avec la voix d'un maître, avec son accord. En attendant, une voix IA lit l'alphabet et les leçons, et la voix de l'appareil lit les signes sans son. Les deux sont annoncées comme automatiques. Aucune voix de synthèse ne récite un verset.
 - Pour un enfant de moins de 14 ans, le compte est créé par un parent.

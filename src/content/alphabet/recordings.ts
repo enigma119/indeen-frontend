@@ -1,3 +1,5 @@
+import { syllable } from "../reading/helpers";
+import { voiceOf } from "../reading/voices";
 import type { LetterId } from "./letters";
 
 /**
@@ -6,5 +8,8 @@ import type { LetterId } from "./letters";
  */
 export const recordedLetters: LetterId[] = [];
 
+/** La voix du maître si elle existe, sinon le son des leçons, avec une fatha. */
 export const recordingOf = (id: LetterId) =>
-  recordedLetters.includes(id) ? `/audio/letters/${id}.mp3` : null;
+  recordedLetters.includes(id)
+    ? `/audio/letters/${id}.mp3`
+    : voiceOf(syllable(id, "a"))!;

@@ -1,9 +1,11 @@
 import { existsSync } from "node:fs";
 import { expect, it } from "vitest";
-import { recordedLetters, recordingOf } from "./recordings";
+import { letters } from "./letters";
+import { recordingOf } from "./recordings";
 
-it("chaque voix annoncée existe vraiment", () => {
-  for (const id of recordedLetters) {
-    expect(existsSync(`public${recordingOf(id)}`), id).toBe(true);
-  }
+it("chaque lettre a son propre son", () => {
+  const files = letters.map(({ id }) => recordingOf(id));
+  expect(new Set(files).size).toBe(28);
+  for (const file of files)
+    expect(existsSync(`public${file}`), file).toBe(true);
 });
