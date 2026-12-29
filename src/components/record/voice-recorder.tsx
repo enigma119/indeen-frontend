@@ -109,7 +109,10 @@ export function VoiceRecorder({ parts, messages }: Props) {
         ? messages.redo
         : messages.record;
     return (
-      <li key={id} className="flex items-center gap-3 rounded-2xl bg-mist p-3">
+      <li
+        key={id}
+        className="scroll-mb-32 flex items-center gap-3 rounded-2xl bg-mist p-3"
+      >
         <span
           lang="ar"
           className="min-w-14 text-center font-arabic text-4xl leading-[4rem]"
@@ -134,7 +137,7 @@ export function VoiceRecorder({ parts, messages }: Props) {
           disabled={active !== null && !recording}
           onClick={() => (recording ? stop() : start(id))}
           aria-label={format(action, { name })}
-          className={`grid size-12 place-items-center rounded-full disabled:opacity-40 ${
+          className={`grid size-12 scroll-mb-32 place-items-center rounded-full disabled:opacity-40 ${
             recording
               ? "bg-coral text-white"
               : "bg-coral-soft text-coral hover:bg-coral hover:text-white"

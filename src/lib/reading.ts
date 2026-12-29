@@ -12,7 +12,7 @@ export type Question = {
 };
 
 export type Combinations = {
-  kind: "new" | "known" | "pairs";
+  kind: "new" | "known" | "pairs" | "mixed";
   columns: number;
   items: string[];
 };
@@ -26,6 +26,8 @@ export type LessonPage = {
   combinations: Combinations[];
   /** Le mot qui grandit, une lettre de plus à chaque case. */
   build: { word: ReadingWord; parts: BuildPart[] }[];
+  /** Deux mots proches, l'un à côté de l'autre. */
+  contrasts: [ReadingWord, ReadingWord][];
   /** Lus en entier, côte à côte. */
   read: ReadingWord[];
 };
@@ -52,8 +54,14 @@ const positionOf = (id: string) =>
 export const knownBefore = (id: string) =>
   course.slice(0, positionOf(id)).flatMap(({ newSyllables }) => newSyllables);
 
+const VOWELS = "\u064E\u0650\u064F";
+
 /** Les lectures qu'on fait quand on ne regarde pas bien le mot. */
 function misreadings(parts: string[], pool: string[]) {
+  // Une lettre seule : le piège, c'est l'un des deux autres signes.
+  if (parts.length === 1) {
+    return [...VOWELS].map((vowel) => parts[0][0] + vowel);
+  }
   const last = parts.length - 1;
   const start = pool.indexOf(parts[last]) + 1;
   const others = [...pool.slice(start), ...pool.slice(0, start)];
@@ -128,10 +136,13 @@ function withKnown(fresh: string[], known: string[]): Combinations {
 }
 
 function combinationsOf(id: string): Combinations[] {
-  const { newSyllables: fresh, pairs } = course[positionOf(id)];
+  const { newSyllables: fresh, pairs, mixed } = course[positionOf(id)];
   const known = knownBefore(id);
   const combinations: Combinations[] = [];
 
+  if (mixed.length > 0) {
+    combinations.push({ kind: "mixed", columns: 6, items: mixed });
+  }
   if (pairs.length > 0) {
     combinations.push({
       kind: "pairs",
@@ -162,12 +173,16 @@ const wordsBefore = (id: string) =>
   course.slice(0, positionOf(id)).flatMap(({ words }) => words);
 
 export function buildPage(id: string): LessonPage {
-  const { newSyllables, words, rereadings } = course[positionOf(id)];
-  const own = [...shuffled(words), ...rereadings];
+  const { newSyllables, contrasts, words, rereadings } = course[positionOf(id)];
+  // Un mot déjà comparé à son voisin n'est pas relu plus bas.
+  const compared = new Set(contrasts.flat().map(({ text }) => text));
+  const own = [...shuffled(words), ...rereadings].filter(
+    ({ text }) => !compared.has(text),
+  );
   const missing = Math.max(0, READ_SIZE - own.length);
   const older = wordsBefore(id)
     .toReversed()
-    .filter((word) => !own.includes(word));
+    .filter((word) => !own.includes(word) && !compared.has(word.text));
 
   return {
     newSyllables,
@@ -182,6 +197,7 @@ export function buildPage(id: string): LessonPage {
           return { shown: startOf(start), text: start.join("") };
         }),
       })),
+    contrasts,
     read: [...own, ...older.slice(0, missing)],
   };
 }

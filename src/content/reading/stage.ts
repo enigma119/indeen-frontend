@@ -16,15 +16,19 @@ export type ReadingLesson = {
   newSyllables: string[];
   /** Des sons voisins à ne pas confondre. */
   pairs: [string, string][];
+  /** Des lettres voisines avec les trois signes, lues une par une. */
+  mixed: string[];
+  /** Deux mots qui ne diffèrent que par leurs voyelles. */
+  contrasts: [ReadingWord, ReadingWord][];
   /** Construits lettre par lettre, puis lus en entier. */
   words: ReadingWord[];
   /** Lus en entier, sans construction. */
   rereadings: ReadingWord[];
 };
 
-/** Une étape du parcours : un signe, expliqué puis travaillé en leçons. */
+/** Une étape du parcours : un signe, ou une révision, expliqué puis travaillé en leçons. */
 export type Stage = {
-  id: "fatha" | "kasra" | "damma";
+  id: "fatha" | "kasra" | "damma" | "review";
   title: Localized;
   summary: Localized;
   /** Le titre de la page qui montre le signe sur les 28 lettres. */
@@ -49,6 +53,8 @@ export const lesson = (
   title: pair(title),
   newSyllables: [],
   pairs: [],
+  mixed: [],
+  contrasts: [],
   words: [],
   rereadings: [],
   ...content,

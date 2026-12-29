@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { isHeavy, readingOf, syllablesOf } from "@/content/reading/helpers";
 import type { ReadingWord } from "@/content/reading/stage";
 import type { Localized, Locale } from "@/i18n/config";
@@ -17,6 +17,9 @@ type PageMessages = {
   new: string;
   known: string;
   pairs: string;
+  mixed: string;
+  contrasts: string;
+  contrastsHint: string;
   build: string;
   buildHint: string;
   read: string;
@@ -63,6 +66,23 @@ const isHeavySound = (text: string) =>
 const small = "text-3xl leading-[3.6rem] sm:text-4xl sm:leading-[4.4rem]";
 const large = "text-4xl leading-[4.4rem] sm:text-5xl sm:leading-[5.6rem]";
 
+/** Un mot trop large pour tenir à trois, ou sur une ligne, sur un téléphone. */
+const isLong = (text: string) => syllablesOf(text).length > 4;
+
+const SPAN_CLASSES: Record<number, string> = {
+  2: "max-sm:col-span-2",
+  3: "max-sm:col-span-3",
+  4: "max-sm:col-span-4",
+  6: "max-sm:col-span-6",
+};
+const span = (columns: number) => SPAN_CLASSES[columns];
+
+/** Sur un téléphone, un long mot grandit sur plusieurs lignes de six colonnes. */
+const SPANS: Record<number, string[]> = {
+  4: [2, 2, 2, 2, 4].map(span),
+  5: [2, 2, 2, 3, 3, 6].map(span),
+};
+
 /** La leçon entière sur une page, à lire seul ou avec un professeur. */
 export function LessonPageView({
   id,
@@ -84,7 +104,7 @@ export function LessonPageView({
 
   // « dhoughou » ne tient pas dans une petite case sur un téléphone.
   const readingSize = (reading: string, size: string) =>
-    size === small && reading.length > 7
+    reading.length > (size === small ? 7 : 13)
       ? "text-[0.9rem] tracking-tight"
       : "text-lg";
 
@@ -92,6 +112,7 @@ export function LessonPageView({
     const active = selected?.key === cell.key;
     return (
       <button
+        key={cell.key}
         type="button"
         aria-pressed={active}
         onClick={() => select(cell)}
@@ -159,7 +180,14 @@ export function LessonPageView({
         )}
 
         {page.combinations.length > 0 && (
-          <Section id="combine" title={messages.combine}>
+          <Section
+            id="combine"
+            title={
+              page.combinations[0].kind === "mixed"
+                ? messages.letters
+                : messages.combine
+            }
+          >
             {page.combinations.map(({ kind, columns, items }) => (
               <div key={kind} className="mt-3 first-of-type:mt-0">
                 <h3 className="mb-2 text-lg font-semibold text-lagoon">
@@ -192,9 +220,37 @@ export function LessonPageView({
           </Section>
         )}
 
+        {page.contrasts.length > 0 && (
+          <Section
+            id="contrasts"
+            title={messages.contrasts}
+            hint={messages.contrastsHint}
+          >
+            <ul dir="rtl" className="grid gap-3 sm:grid-cols-2">
+              {page.contrasts.map((words) => (
+                <li
+                  key={words[0].text}
+                  className="grid grid-cols-2 gap-1 rounded-2xl bg-mist p-1"
+                >
+                  {words.map((word) =>
+                    tile(
+                      { ...cellOf(`contrast-${word.text}`, word.text), word },
+                      large,
+                      "bg-lagoon-soft",
+                      word.translation[locale],
+                    ),
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+
         {page.build.length > 0 && (
           <Section id="build" title={messages.build} hint={messages.buildHint}>
-            <ul className="grid gap-2">
+            <ul
+              className={`grid ${page.build.some(({ word }) => isLong(word.text)) ? "gap-4 sm:gap-2" : "gap-2"}`}
+            >
               {page.build.map(({ word, parts }, row) => (
                 <li key={word.text}>
                   <BuildRow
@@ -219,7 +275,14 @@ export function LessonPageView({
         )}
 
         <Section id="read" title={messages.read} hint={messages.readHint}>
-          <ul dir="rtl" className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          <ul
+            dir="rtl"
+            className={`grid gap-2 sm:grid-cols-4 ${
+              page.read.some(({ text }) => isLong(text))
+                ? "grid-cols-2"
+                : "grid-cols-3"
+            }`}
+          >
             {page.read.map((word) => (
               <li key={word.text}>
                 {tile(
@@ -351,19 +414,25 @@ function BuildRow({
 }) {
   const key = (index: number) => `build-${word.text}-${index}`;
   const widths = parts.map((_, index) => `${index + 2}fr`);
+  const columns = `${widths.join(" ")} ${parts.length + 3}fr`;
+  const long = isLong(word.text);
 
   return (
     <div
       dir="rtl"
-      className="grid gap-1"
-      style={{
-        gridTemplateColumns: `${widths.join(" ")} ${parts.length + 3}fr`,
-      }}
+      className={`grid gap-1 ${
+        long ? "grid-cols-6 sm:grid-cols-(--columns)" : "grid-cols-(--columns)"
+      }`}
+      style={{ "--columns": columns } as CSSProperties}
     >
       {parts.map(({ shown, text }, index) => (
-        <div key={index}>{tile(cellOf(key(index), text, shown))}</div>
+        <div key={index} className={long ? SPANS[parts.length]?.[index] : ""}>
+          {tile(cellOf(key(index), text, shown))}
+        </div>
       ))}
-      <div>{tile({ ...cellOf(key(parts.length), word.text), word })}</div>
+      <div className={long ? SPANS[parts.length]?.at(-1) : ""}>
+        {tile({ ...cellOf(key(parts.length), word.text), word })}
+      </div>
     </div>
   );
 }
