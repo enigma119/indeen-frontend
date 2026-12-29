@@ -1,6 +1,5 @@
 import { existsSync } from "node:fs";
 import { expect, it } from "vitest";
-import awaited from "./reading/awaited.json";
 import { stages } from "./reading/stages";
 import { voiceId, voiceOf } from "./reading/voices";
 import { recordItems } from "./record";
@@ -29,14 +28,12 @@ it("chaque son a son propre nom de fichier", () => {
   for (const id of ids) expect(id).toMatch(/^[a-z_-]+$/);
 });
 
-it("chaque son des leçons a son fichier, sauf ceux qui sont attendus", () => {
+it("chaque son des leçons a son fichier", () => {
   const texts = recordItems("fr")
     .filter(({ id }) => id !== "letters")
     .flatMap(({ items }) => items.map(({ text }) => text));
-  const missing = texts.filter(
-    (text) => !existsSync(`public/audio/reading/${voiceId(text)}.mp3`),
-  );
-  expect(missing.toSorted()).toEqual(awaited.toSorted());
+  const missing = texts.filter((text) => !existsSync(`public${voiceOf(text)}`));
+  expect(missing).toEqual([]);
   // Sans son enregistré, l'appareil prend le relais.
   for (const text of ["بْ", "بًا", "بَّ"]) expect(voiceOf(text)).toBeNull();
 });
