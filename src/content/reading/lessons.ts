@@ -1,5 +1,5 @@
 import type { Localized } from "@/i18n/config";
-import { letters } from "../alphabet/letters";
+import { letters, type LetterId } from "../alphabet/letters";
 import type { GlyphWord } from "../lessons/types";
 import {
   isHeavy,
@@ -193,6 +193,43 @@ export const dammaIntro: LessonSection[] = [
       ],
     ),
     examples: allLetters("u"),
+  },
+];
+
+/** Une même lettre avec les trois signes, à comparer. */
+const threeSigns = (id: LetterId): Example[] =>
+  (["a", "i", "u"] as const).map((vowel) => {
+    const text = syllable(id, vowel);
+    return { text, reading: readingOf(text), heavy: isHeavy(text) };
+  });
+
+export const reviewIntro: LessonSection[] = [
+  {
+    id: "compare",
+    title: pair(["Trois signes, trois sons", "Three signs, three sounds"]),
+    text: texts([
+      "La fatha au-dessus dit « a », la kasra en dessous dit « i », la damma au-dessus dit « ou ». Regarde le signe avant de lire.",
+      "The fatha above says “a”, the kasra below says “i”, the damma above says “u”. Look at the sign before you read.",
+    ]),
+    examples: threeSigns("ba"),
+  },
+  {
+    id: "heavy",
+    title: pair(["Une lettre lourde", "A heavy letter"]),
+    text: texts([
+      "Le ص reste lourd avec les trois signes.",
+      "The ص stays heavy with all three signs.",
+    ]),
+    examples: threeSigns("sad"),
+  },
+  {
+    id: "ra",
+    title: pair(["Le ر change", "The ر changes"]),
+    text: texts([
+      "Il est épais avec la fatha et la damma, en orange, et fin avec la kasra.",
+      "It is thick with the fatha and the damma, in orange, and thin with the kasra.",
+    ]),
+    examples: threeSigns("ra"),
   },
 ];
 

@@ -139,7 +139,6 @@
     "later": "Pour plus tard",
     "soon": "La suite du parcours",
     "soonList": [
-      "Révision des trois voyelles",
       "Les voyelles longues",
       "Le tanwin",
       "Le soukoun",
@@ -159,6 +158,9 @@
       "new": "Les nouvelles lettres entre elles",
       "known": "Avec les lettres déjà apprises",
       "pairs": "Compare les deux sons, puis lis-les ensemble",
+      "mixed": "Deux lettres voisines, avec les trois signes dans le désordre",
+      "contrasts": "Compare les mots",
+      "contrastsHint": "Les lettres sont les mêmes. Seules les voyelles changent, et le sens aussi.",
       "build": "Construis les mots",
       "buildHint": "Chaque case ajoute une lettre, de droite à gauche.",
       "read": "Lis les mots",

@@ -139,7 +139,6 @@
     "later": "For later",
     "soon": "What comes next",
     "soonList": [
-      "Review of the three vowels",
       "The long vowels",
       "The tanwin",
       "The sukun",
@@ -159,6 +158,9 @@
       "new": "The new letters together",
       "known": "With the letters you already know",
       "pairs": "Compare the two sounds, then read them together",
+      "mixed": "Two neighbouring letters, with the three signs out of order",
+      "contrasts": "Compare the words",
+      "contrastsHint": "The letters are the same. Only the vowels change, and so does the meaning.",
       "build": "Build the words",
       "buildHint": "Each box adds one letter, from right to left.",
       "read": "Read the words",

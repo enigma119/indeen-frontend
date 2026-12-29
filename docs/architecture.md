@@ -33,7 +33,7 @@ La liste des sons à enregistrer suit les leçons toute seule : voir `src/conten
 
 ## Le parcours de lecture
 
-Le parcours suit un syllabus en étapes : un seul signe à la fois, puis des combinaisons, puis de vrais mots du Coran. Chaque étape a son fichier dans `src/content/reading` : `fatha.ts`, `kasra.ts`, `damma.ts`. `stages.ts` donne leur ordre.
+Le parcours suit un syllabus en étapes : un seul signe à la fois, puis des combinaisons, puis de vrais mots du Coran. Chaque étape a son fichier dans `src/content/reading` : `fatha.ts`, `kasra.ts`, `damma.ts`, `review.ts`. `stages.ts` donne leur ordre.
 
 - Une leçon ne déclare que ses nouvelles lettres et ses mots. `src/lib/reading.ts` en déduit la page, le test et les révisions. Un test refuse un mot qui contient une lettre pas encore apprise.
 - Une leçon tient sur une seule page, comme dans un livre : on la lit seul, ou avec un professeur qui partage son écran. Le test est à part et facultatif.

@@ -25,7 +25,9 @@ const lessons = stages.flatMap(({ id, lessons }) =>
 
 const questionsOf = (id: string) => [...buildTest(id), ...buildReview(id, [])];
 
-it.each(stages)("l'étape $id fait lire les 28 lettres", ({ lessons }) => {
+const signStages = stages.filter(({ id }) => id !== "review");
+
+it.each(signStages)("l'étape $id fait lire les 28 lettres", ({ lessons }) => {
   const ids = lessons
     .flatMap(({ newSyllables }) => newSyllables)
     .map((syllable) => letterOf(syllable).id);
@@ -59,6 +61,25 @@ it("avec la kasra, le piège est de lire une fatha", () => {
   expect(amila?.options.map(({ fr }) => fr)).toContain("ʿamala");
 });
 
+it("deux mots comparés ont les mêmes lettres, avec d'autres voyelles", () => {
+  const bare = (text: string) => text.replace(/[\u064E-\u0650]/g, "");
+  const { contrasts } = buildPage("review-1");
+  expect(contrasts).toHaveLength(6);
+  for (const [one, other] of contrasts) {
+    expect(bare(one.text)).toBe(bare(other.text));
+    expect(one.text).not.toBe(other.text);
+  }
+});
+
+it("sur une lettre seule, le test propose les trois signes", () => {
+  const [first] = buildTest("review-1");
+  expect(first.options.map(({ fr }) => fr).toSorted()).toEqual([
+    "ta",
+    "ti",
+    "tou",
+  ]);
+});
+
 describe.each(lessons)("la leçon $id", ({ id, newSyllables }) => {
   const known = [...knownBefore(id), ...newSyllables];
   const unknownIn = (texts: string[]) =>
@@ -70,9 +91,10 @@ describe.each(lessons)("la leçon $id", ({ id, newSyllables }) => {
     });
 
   it("ne demande que des lettres et des signes déjà appris", () => {
-    const { combinations, build, read } = buildPage(id);
+    const { combinations, contrasts, build, read } = buildPage(id);
     const texts = [
       ...combinations.flatMap(({ items }) => items),
+      ...contrasts.flat().map(({ text }) => text),
       ...build.map(({ word }) => word.text),
       ...read.map(({ text }) => text),
       ...questionsOf(id).map(({ text }) => text),
@@ -91,10 +113,11 @@ describe.each(lessons)("la leçon $id", ({ id, newSyllables }) => {
   });
 
   it("remplit une page, sans case en double", () => {
-    const { combinations, read } = buildPage(id);
+    const { combinations, contrasts, read } = buildPage(id);
     if (id !== "fatha-1") expect(read.length).toBeGreaterThanOrEqual(7);
     const cells = [
       ...combinations.flatMap(({ items }) => items),
+      ...contrasts.flat().map(({ text }) => text),
       ...read.map(({ text }) => text),
     ];
     const doubles = cells.filter((cell, index) => cells.indexOf(cell) < index);
