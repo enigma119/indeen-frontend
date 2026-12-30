@@ -1,6 +1,6 @@
 import { longSyllable, pair } from "./helpers";
 import { longIntro } from "./lessons";
-import { known, mixedVowels } from "./review";
+import { mixedVowels } from "./review";
 import { bothLengths, lesson, word, type Stage } from "./stage";
 
 export const longStage: Stage = {
@@ -179,7 +179,6 @@ export const longStage: Stage = {
           word("لِسَانِ", ["la langue", "the tongue"], 5, 78),
           word("لِسَانِي", ["ma langue", "my tongue"], 26, 13),
         ],
-        [known("عَمَلِ"), word("عَمَلِي", ["mon œuvre", "my work"], 10, 41)],
       ],
       words: [
         word("أَخِي", ["mon frère", "my brother"], 5, 31),

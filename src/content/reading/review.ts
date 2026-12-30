@@ -7,7 +7,7 @@ import { reviewIntro } from "./lessons";
 import { lesson, word, type ReadingWord, type Stage } from "./stage";
 
 /** Un mot déjà lu dans une étape d'avant, avec son sens et son verset. */
-export const known = (text: string): ReadingWord =>
+const known = (text: string): ReadingWord =>
   [fathaStage, kasraStage, dammaStage]
     .flatMap(({ lessons }) =>
       lessons.flatMap(({ words, rereadings }) => [...words, ...rereadings]),
