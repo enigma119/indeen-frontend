@@ -233,6 +233,61 @@ export const reviewIntro: LessonSection[] = [
   },
 ];
 
+const both = (short: string, long: string): Example[] =>
+  [short, long].map((text) => ({
+    text,
+    reading: readingOf(text),
+    heavy: isHeavy(text),
+  }));
+
+export const longIntro: LessonSection[] = [
+  {
+    id: "alif",
+    title: pair(["L'Alif allonge le « a »", "The Alif stretches the “a”"]),
+    glyph: signGlyph("baa"),
+    text: texts(
+      [
+        "Jusqu'ici, chaque voyelle durait un temps. Une voyelle longue dure deux temps.",
+        "Until now, each vowel lasted one beat. A long vowel lasts two beats.",
+      ],
+      [
+        "Un Alif après la fatha : on garde la bouche ouverte et on tient « â ». L'Alif ne porte aucun signe.",
+        "An Alif after the fatha: keep your mouth open and hold “ā”. The Alif carries no sign.",
+      ],
+    ),
+    examples: both("بَ", "بَا"),
+  },
+  {
+    id: "small-alif",
+    title: pair(["Le petit Alif", "The small Alif"]),
+    glyph: signGlyph("dhaa"),
+    text: texts([
+      "Dans le Coran, l'Alif est parfois écrit en tout petit au-dessus de la lettre, ou au-dessus d'un ى sans points à la fin du mot. On lit le même « â ».",
+      "In the Quran, the Alif is sometimes written very small above the letter, or above a ى without dots at the end of a word. You read the same “ā”.",
+    ]),
+  },
+  {
+    id: "ya",
+    title: pair(["Le Yâ allonge le « i »", "The Ya stretches the “i”"]),
+    glyph: signGlyph("bii"),
+    text: texts([
+      "Un Yâ sans signe après la kasra : on garde les lèvres étirées et on tient « î » deux temps.",
+      "A Ya with no sign after the kasra: keep your lips stretched and hold “ī” for two beats.",
+    ]),
+    examples: both("بِ", "بِي"),
+  },
+  {
+    id: "waw",
+    title: pair(["Le Wâw allonge le « ou »", "The Waw stretches the “u”"]),
+    glyph: signGlyph("buu"),
+    text: texts([
+      "Un Wâw sans signe après la damma : on garde les lèvres rondes et on tient « oû » deux temps.",
+      "A Waw with no sign after the damma: keep your lips round and hold “ū” for two beats.",
+    ]),
+    examples: both("بُ", "بُو"),
+  },
+];
+
 /** Retrouver un signe à partir de son nom. */
 export const signQuestions = [
   {

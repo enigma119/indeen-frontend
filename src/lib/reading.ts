@@ -1,4 +1,11 @@
-import { readingOf, startOf, syllablesOf } from "@/content/reading/helpers";
+import {
+  isStretched,
+  plain,
+  readingOf,
+  shorten,
+  startOf,
+  syllablesOf,
+} from "@/content/reading/helpers";
 import type { ReadingWord } from "@/content/reading/stage";
 import { stages } from "@/content/reading/stages";
 import type { Localized } from "@/i18n/config";
@@ -12,7 +19,7 @@ export type Question = {
 };
 
 export type Combinations = {
-  kind: "new" | "known" | "pairs" | "mixed";
+  kind: "new" | "known" | "pairs" | "mixed" | "lengths";
   columns: number;
   items: string[];
 };
@@ -22,6 +29,7 @@ export type BuildPart = { shown: string; text: string };
 
 /** Tout ce qu'on lit dans une leçon, sur une seule page. */
 export type LessonPage = {
+  note?: Localized;
   newSyllables: string[];
   combinations: Combinations[];
   /** Le mot qui grandit, une lettre de plus à chaque case. */
@@ -45,30 +53,56 @@ export const REVIEW_SIZE = 3;
 const course = stages.flatMap(({ id, lessons }) =>
   lessons.map((lesson, index) => ({ ...lesson, id: `${id}-${index + 1}` })),
 );
-const everySyllable = course.flatMap(({ newSyllables }) => newSyllables);
+/** Ce qu'une leçon apprend : de nouvelles lettres, ou leur voyelle longue. */
+const taughtIn = ({ newSyllables, lengths }: (typeof course)[number]) => [
+  ...newSyllables,
+  ...lengths.map(([, long]) => long),
+];
+const everySyllable = course.flatMap(taughtIn);
 
 const positionOf = (id: string) =>
   course.findIndex((lesson) => lesson.id === id);
 
 /** Les lettres, avec leur voyelle, connues avant une leçon. */
 export const knownBefore = (id: string) =>
-  course.slice(0, positionOf(id)).flatMap(({ newSyllables }) => newSyllables);
+  course.slice(0, positionOf(id)).flatMap(taughtIn);
+
+/** Ce qu'on sait lire pendant une leçon : le nouveau d'abord. */
+export const knownDuring = (id: string) => [
+  ...taughtIn(course[positionOf(id)]),
+  ...knownBefore(id),
+];
 
 const VOWELS = "\u064E\u0650\u064F";
 
 /** Les lectures qu'on fait quand on ne regarde pas bien le mot. */
 function misreadings(parts: string[], pool: string[]) {
-  // Une lettre seule : le piège, c'est l'un des deux autres signes.
+  // Une lettre seule : le piège, c'est l'autre longueur ou un autre signe.
   if (parts.length === 1) {
-    return [...VOWELS].map((vowel) => parts[0][0] + vowel);
+    const [part] = parts;
+    const twins = pool.filter((other) => other[0] === part[0]);
+    const sameLength = twins.filter(
+      (other) => isStretched(other) === isStretched(part),
+    );
+    return [
+      ...twins.filter(
+        (other) => other !== part && shorten(other) === shorten(part),
+      ),
+      ...sameLength,
+      ...[...VOWELS].map((vowel) => part[0] + vowel),
+    ];
   }
   const last = parts.length - 1;
-  const start = pool.indexOf(parts[last]) + 1;
+  const start = pool.indexOf(plain(parts[last])) + 1;
   const others = [...pool.slice(start), ...pool.slice(0, start)];
   return [
+    // Une voyelle longue lue trop vite.
+    ...parts.flatMap((part, index) =>
+      isStretched(part) ? [parts.with(index, shorten(part))] : [],
+    ),
     // La fatha à la place de la vraie voyelle.
     ...parts.flatMap((part, index) =>
-      part.endsWith("\u064E") ? [] : [parts.with(index, `${part[0]}\u064E`)],
+      part[1] === "\u064E" ? [] : [parts.with(index, `${part[0]}\u064E`)],
     ),
     // Les deux dernières lettres dans le mauvais sens.
     [...parts.slice(0, -2), parts[last], parts[last - 1]],
@@ -95,7 +129,8 @@ export function makeQuestion(
   }
   // La bonne réponse change de place, mais reste la même d'une partie à l'autre.
   const place =
-    parts.reduce((sum, part) => sum + everySyllable.indexOf(part), 0) % 3;
+    parts.reduce((sum, part) => sum + everySyllable.indexOf(plain(part)), 0) %
+    3;
   return { text, word, answer, options: wrong.toSpliced(place, 0, answer) };
 }
 
@@ -136,12 +171,15 @@ function withKnown(fresh: string[], known: string[]): Combinations {
 }
 
 function combinationsOf(id: string): Combinations[] {
-  const { newSyllables: fresh, pairs, mixed } = course[positionOf(id)];
+  const { newSyllables: fresh, pairs, mixed, lengths } = course[positionOf(id)];
   const known = knownBefore(id);
   const combinations: Combinations[] = [];
 
   if (mixed.length > 0) {
     combinations.push({ kind: "mixed", columns: 6, items: mixed });
+  }
+  if (lengths.length > 0) {
+    combinations.push({ kind: "lengths", columns: 4, items: lengths.flat() });
   }
   if (pairs.length > 0) {
     combinations.push({
@@ -173,7 +211,8 @@ const wordsBefore = (id: string) =>
   course.slice(0, positionOf(id)).flatMap(({ words }) => words);
 
 export function buildPage(id: string): LessonPage {
-  const { newSyllables, contrasts, words, rereadings } = course[positionOf(id)];
+  const { note, newSyllables, contrasts, words, rereadings } =
+    course[positionOf(id)];
   // Un mot déjà comparé à son voisin n'est pas relu plus bas.
   const compared = new Set(contrasts.flat().map(({ text }) => text));
   const own = [...shuffled(words), ...rereadings].filter(
@@ -185,6 +224,7 @@ export function buildPage(id: string): LessonPage {
     .filter((word) => !own.includes(word) && !compared.has(word.text));
 
   return {
+    note,
     newSyllables,
     combinations: combinationsOf(id),
     build: words
@@ -204,8 +244,8 @@ export function buildPage(id: string): LessonPage {
 
 /** Le test d'une leçon, sans la révision qui dépend de l'élève. */
 export function buildTest(id: string): Question[] {
-  const { newSyllables, pairs, words, rereadings } = course[positionOf(id)];
-  const pool = [...newSyllables, ...knownBefore(id)];
+  const { pairs, words, rereadings } = course[positionOf(id)];
+  const pool = knownDuring(id);
 
   return [
     ...pairs.map((pair) => makeQuestion(pair.join(""), pair)),
@@ -234,7 +274,9 @@ export function buildReview(id: string, missed: string[]): Question[] {
 
   return [...new Set([...missed, ...older])]
     .filter((text) => !current.has(text))
-    .filter((text) => syllablesOf(text).every((part) => known.includes(part)))
+    .filter((text) =>
+      syllablesOf(text).every((part) => known.includes(plain(part))),
+    )
     .slice(0, REVIEW_SIZE)
     .map((text) =>
       makeQuestion(

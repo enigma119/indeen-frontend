@@ -33,12 +33,14 @@ La liste des sons à enregistrer suit les leçons toute seule : voir `src/conten
 
 ## Le parcours de lecture
 
-Le parcours suit un syllabus en étapes : un seul signe à la fois, puis des combinaisons, puis de vrais mots du Coran. Chaque étape a son fichier dans `src/content/reading` : `fatha.ts`, `kasra.ts`, `damma.ts`, `review.ts`. `stages.ts` donne leur ordre.
+Le parcours suit un syllabus en étapes : un seul signe à la fois, puis des combinaisons, puis de vrais mots du Coran. Chaque étape a son fichier dans `src/content/reading` : `fatha.ts`, `kasra.ts`, `damma.ts`, `review.ts`, `long.ts`. `stages.ts` donne leur ordre.
 
 - Une leçon ne déclare que ses nouvelles lettres et ses mots. `src/lib/reading.ts` en déduit la page, le test et les révisions. Un test refuse un mot qui contient une lettre pas encore apprise.
 - Une leçon tient sur une seule page, comme dans un livre : on la lit seul, ou avec un professeur qui partage son écran. Le test est à part et facultatif.
 - Les mots sont choisis par nous dans le Coran, pas repris d'un manuel. Les textes, l'ordre des lettres et la mise en page sont aussi les nôtres.
 - Chaque mot existe dans le Coran et porte la référence d'un verset. Il est montré seul, dans l'orthographe courante.
+- Une voyelle longue a plusieurs écritures : Alif, petit Alif, ى, ou Wâw suivi d'un Alif muet. `plain` les ramène à une seule, car elles se lisent pareil et partagent le même son.
+- `awaited.json` liste les sons pas encore créés : la voix de l'appareil les lit. Un test échoue s'il manque un fichier qui n'y est pas.
 - Les sons des leçons viennent de `public/audio/reading`, créés avec la voix IA « Brio » de Google AI Studio, en attendant celle du maître. Une partie des combinaisons est recollée à partir de deux lettres. La page des signes utilise la voix de l'appareil pour les signes qui n'ont pas de son.
 - Les leçons finies et les réponses ratées sont gardées dans le navigateur (`localStorage`), en attendant les comptes.
 

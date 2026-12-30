@@ -1,6 +1,7 @@
 import { dammaStage } from "./damma";
 import { fathaStage } from "./fatha";
 import { kasraStage } from "./kasra";
+import { longStage } from "./long";
 import { reviewStage } from "./review";
 import type { Stage } from "./stage";
 
@@ -10,4 +11,5 @@ export const stages: Stage[] = [
   kasraStage,
   dammaStage,
   reviewStage,
+  longStage,
 ];

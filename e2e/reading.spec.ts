@@ -60,7 +60,7 @@ test("la fatha mène à la kasra", async ({ page }) => {
   await expect(page).toHaveURL("/fr/reading/kasra");
   await page.getByRole("link", { name: "Commencer la leçon 1" }).click();
   await expect(page).toHaveURL("/fr/reading/kasra/1");
-  await page.goto("/fr/reading/review/3");
+  await page.goto("/fr/reading/long/8");
   await expect(page.getByRole("link", { name: "Étape suivante" })).toHaveCount(
     0,
   );
@@ -165,6 +165,10 @@ test("la lecture tient sur un petit téléphone", async ({ page }) => {
     "/review",
     "/review/1",
     "/review/3",
+    "/long",
+    "/long/3",
+    "/long/7",
+    "/long/8",
   ]) {
     await page.goto(`/en/reading${path}`);
     const overflow = await page.evaluate(
@@ -181,6 +185,7 @@ test("une leçon inconnue est introuvable", async ({ page }) => {
     "kasra/6",
     "damma/6",
     "review/4",
+    "long/9",
   ]) {
     await page.goto(`/fr/reading/${path}`);
     await expect(page.getByText("Cette page n'existe pas.")).toBeVisible();
