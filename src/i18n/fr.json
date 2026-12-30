@@ -139,7 +139,6 @@
     "later": "Pour plus tard",
     "soon": "La suite du parcours",
     "soonList": [
-      "Les voyelles longues",
       "Le tanwin",
       "Le soukoun",
       "La chadda",
@@ -159,8 +158,10 @@
       "known": "Avec les lettres déjà apprises",
       "pairs": "Compare les deux sons, puis lis-les ensemble",
       "mixed": "Deux lettres voisines, avec les trois signes dans le désordre",
+      "lengths": "Un temps, puis deux temps",
       "contrasts": "Compare les mots",
       "contrastsHint": "Les lettres sont les mêmes. Seules les voyelles changent, et le sens aussi.",
+      "lengthsHint": "Une voyelle plus longue suffit à changer le sens.",
       "build": "Construis les mots",
       "buildHint": "Chaque case ajoute une lettre, de droite à gauche.",
       "read": "Lis les mots",

@@ -139,7 +139,6 @@
     "later": "For later",
     "soon": "What comes next",
     "soonList": [
-      "The long vowels",
       "The tanwin",
       "The sukun",
       "The shadda",
@@ -159,8 +158,10 @@
       "known": "With the letters you already know",
       "pairs": "Compare the two sounds, then read them together",
       "mixed": "Two neighbouring letters, with the three signs out of order",
+      "lengths": "One beat, then two beats",
       "contrasts": "Compare the words",
       "contrastsHint": "The letters are the same. Only the vowels change, and so does the meaning.",
+      "lengthsHint": "A longer vowel is enough to change the meaning.",
       "build": "Build the words",
       "buildHint": "Each box adds one letter, from right to left.",
       "read": "Read the words",

@@ -2,10 +2,15 @@
 
 import Link from "next/link";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { isHeavy, readingOf, syllablesOf } from "@/content/reading/helpers";
+import {
+  isHeavy,
+  isStretched,
+  readingOf,
+  syllablesOf,
+} from "@/content/reading/helpers";
 import type { ReadingWord } from "@/content/reading/stage";
 import type { Localized, Locale } from "@/i18n/config";
-import { format } from "@/i18n/format";
+import { format, typeset } from "@/i18n/format";
 import { finishLesson } from "@/lib/progress";
 import type { BuildPart, LessonPage } from "@/lib/reading";
 import { ArabicText } from "./arabic-text";
@@ -18,8 +23,10 @@ type PageMessages = {
   known: string;
   pairs: string;
   mixed: string;
+  lengths: string;
   contrasts: string;
   contrastsHint: string;
+  lengthsHint: string;
   build: string;
   buildHint: string;
   read: string;
@@ -61,6 +68,9 @@ const cellOf = (key: string, spoken: string, text = spoken): Cell => ({
 
 const isHeavySound = (text: string) =>
   syllablesOf(text).length === 1 && isHeavy(text);
+
+/** « كَانَ » a une voyelle longue, pas « كَتَبَ ». */
+const hasLongVowel = (text: string) => syllablesOf(text).some(isStretched);
 
 /** Tailles de l'arabe : combinaisons et débuts de mots, puis lettres et mots. */
 const small = "text-3xl leading-[3.6rem] sm:text-4xl sm:leading-[4.4rem]";
@@ -162,6 +172,12 @@ export function LessonPageView({
         />
       </div>
 
+      {page.note && (
+        <p className="mt-5 rounded-3xl bg-white p-5 text-lg leading-relaxed sm:p-6">
+          {typeset(page.note[locale], locale)}
+        </p>
+      )}
+
       <div className="mt-5 grid gap-5">
         {page.newSyllables.length > 0 && (
           <Section id="letters" title={messages.letters}>
@@ -183,7 +199,7 @@ export function LessonPageView({
           <Section
             id="combine"
             title={
-              page.combinations[0].kind === "mixed"
+              ["mixed", "lengths"].includes(page.combinations[0].kind)
                 ? messages.letters
                 : messages.combine
             }
@@ -224,7 +240,11 @@ export function LessonPageView({
           <Section
             id="contrasts"
             title={messages.contrasts}
-            hint={messages.contrastsHint}
+            hint={
+              page.contrasts.flat().some(({ text }) => hasLongVowel(text))
+                ? messages.lengthsHint
+                : messages.contrastsHint
+            }
           >
             <ul dir="rtl" className="grid gap-3 sm:grid-cols-2">
               {page.contrasts.map((words) => (

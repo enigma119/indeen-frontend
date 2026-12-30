@@ -1,17 +1,23 @@
 import type { Locale } from "@/i18n/config";
 import { buildPage } from "@/lib/reading";
 import { letters } from "./alphabet/letters";
-import { readingOf, syllable } from "./reading/helpers";
+import { longSyllable, readingOf, syllable } from "./reading/helpers";
 import { stages } from "./reading/stages";
 import { voiceId } from "./reading/voices";
 
 /** Tout ce que le maître peut enregistrer. La liste suit les leçons. */
 export function recordItems(locale: Locale) {
-  const syllables = (["a", "i", "u"] as const).flatMap((vowel) =>
-    letters.map(({ id }) => syllable(id, vowel)),
+  const syllables = [syllable, longSyllable].flatMap((write) =>
+    (["a", "i", "u"] as const).flatMap((vowel) =>
+      letters.map(({ id }) => write(id, vowel)),
+    ),
   );
   const words = stages.flatMap(({ lessons }) =>
-    lessons.flatMap((lesson) => [...lesson.words, ...lesson.rereadings]),
+    lessons.flatMap((lesson) => [
+      ...lesson.words,
+      ...lesson.rereadings,
+      ...lesson.contrasts.flat(),
+    ]),
   );
   const pages = stages.flatMap(({ id, lessons }) =>
     lessons.map((_, index) => buildPage(`${id}-${index + 1}`)),
@@ -25,12 +31,12 @@ export function recordItems(locale: Locale) {
   const seen = new Set<string>();
   const itemsOf = (texts: string[]) =>
     texts
-      .filter((text) => !seen.has(text) && seen.add(text))
       .map((text) => ({
         id: voiceId(text),
         text,
         name: readingOf(text)[locale],
-      }));
+      }))
+      .filter(({ id }) => !seen.has(id) && seen.add(id));
 
   return [
     {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { letters } from "@/content/alphabet/letters";
 import {
   letterOf,
+  plain,
   readingOf,
   startOf,
   syllablesOf,
@@ -12,26 +13,53 @@ import {
   buildPage,
   buildReview,
   buildTest,
-  knownBefore,
+  knownDuring,
   REVIEW_SIZE,
 } from "./reading";
 
 const lessons = stages.flatMap(({ id, lessons }) =>
-  lessons.map(({ newSyllables }, index) => ({
-    id: `${id}-${index + 1}`,
-    newSyllables,
-  })),
+  lessons.map((_, index) => ({ id: `${id}-${index + 1}` })),
 );
 
 const questionsOf = (id: string) => [...buildTest(id), ...buildReview(id, [])];
 
-const signStages = stages.filter(({ id }) => id !== "review");
+const signStages = stages.filter(({ id }) =>
+  ["fatha", "kasra", "damma"].includes(id),
+);
 
 it.each(signStages)("l'étape $id fait lire les 28 lettres", ({ lessons }) => {
   const ids = lessons
     .flatMap(({ newSyllables }) => newSyllables)
     .map((syllable) => letterOf(syllable).id);
   expect(ids.toSorted()).toEqual(letters.map(({ id }) => id).toSorted());
+});
+
+it("les voyelles longues font lire les 28 lettres, trois fois", () => {
+  const { lessons } = stages.find(({ id }) => id === "long")!;
+  const long = lessons.flatMap(({ lengths }) =>
+    lengths.map(([, long]) => long),
+  );
+  expect(new Set(long).size).toBe(84);
+});
+
+it("une voyelle longue se lit de la même façon, quelle que soit l'écriture", () => {
+  expect(syllablesOf("كَانَ")).toEqual(["كَا", "نَ"]);
+  expect(readingOf("هَٰذَا")).toEqual({ fr: "hâdhâ", en: "hādhā" });
+  expect(readingOf("عَلَىٰ").fr).toBe("ʿalâ");
+  expect(readingOf("قَالُوا").fr).toBe("qâloû");
+  expect(readingOf("تُدِيرُونَهَا").fr).toBe("toudîroûnahâ");
+  // Le Yâ et le Wâw qui portent une voyelle restent des lettres.
+  expect(readingOf("نَسِيَ").fr).toBe("nasiya");
+  expect(readingOf("هُوَ").fr).toBe("houwa");
+});
+
+it("le piège d'une voyelle longue est de la lire trop vite", () => {
+  const optionsOf = (id: string, asked: string) =>
+    buildTest(id)
+      .find(({ text }) => text === asked)
+      ?.options.map(({ fr }) => fr);
+  expect(optionsOf("long-1", "كَانَ")).toContain("kana");
+  expect(optionsOf("long-1", "دَا")).toContain("da");
 });
 
 it("la lecture suit les voyelles, avec la hamza au milieu du mot", () => {
@@ -45,6 +73,9 @@ it("la lecture suit les voyelles, avec la hamza au milieu du mot", () => {
 it("un début de mot s'allonge seulement si la lettre s'attache", () => {
   expect(startOf(["كَ", "تَ"])).toBe("كَتَـ");
   expect(startOf(["وَ"])).toBe("وَ");
+  expect(startOf(["كَا"])).toBe("كَا");
+  expect(startOf(["فِي"])).toBe("فِيـ");
+  expect(startOf(["هَٰ"])).toBe("هَٰـ");
 });
 
 it("un mot se construit en ajoutant une lettre à chaque case", () => {
@@ -80,13 +111,14 @@ it("sur une lettre seule, le test propose les trois signes", () => {
   ]);
 });
 
-describe.each(lessons)("la leçon $id", ({ id, newSyllables }) => {
-  const known = [...knownBefore(id), ...newSyllables];
+describe.each(lessons)("la leçon $id", ({ id }) => {
+  const known = knownDuring(id);
   const unknownIn = (texts: string[]) =>
     texts.filter((text) => {
       const parts = syllablesOf(text);
       return (
-        parts.join("") !== text || !parts.every((part) => known.includes(part))
+        parts.join("") !== text ||
+        !parts.every((part) => known.includes(plain(part)))
       );
     });
 

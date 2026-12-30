@@ -5,16 +5,20 @@ import { voiceId, voiceOf } from "./reading/voices";
 import { recordItems } from "./record";
 
 const words = stages.flatMap(({ lessons }) =>
-  lessons.flatMap((lesson) => [...lesson.words, ...lesson.rereadings]),
+  lessons.flatMap((lesson) => [
+    ...lesson.words,
+    ...lesson.rereadings,
+    ...lesson.contrasts.flat(),
+  ]),
 );
 
 it("le maître peut enregistrer les lettres, les syllabes et tous les mots", () => {
   const items = recordItems("fr");
   const [letters, syllables, recorded, combinations] = items;
   expect(letters.items).toHaveLength(28);
-  expect(syllables.items).toHaveLength(84);
-  expect(new Set(recorded.items.map(({ text }) => text))).toEqual(
-    new Set(words.map(({ text }) => text)),
+  expect(syllables.items).toHaveLength(168);
+  expect(new Set(recorded.items.map(({ id }) => id))).toEqual(
+    new Set(words.map(({ text }) => voiceId(text))),
   );
   expect(combinations.items.length).toBeGreaterThan(0);
 });
@@ -32,7 +36,11 @@ it("chaque son des leçons a son fichier", () => {
   const texts = recordItems("fr")
     .filter(({ id }) => id !== "letters")
     .flatMap(({ items }) => items.map(({ text }) => text));
-  const missing = texts.filter((text) => !existsSync(`public${voiceOf(text)}`));
+  // L'appareil lit les sons attendus, listés dans « awaited.json ».
+  const missing = texts.filter((text) => {
+    const file = voiceOf(text);
+    return file && !existsSync(`public${file}`);
+  });
   expect(missing).toEqual([]);
   // Sans son enregistré, l'appareil prend le relais.
   for (const text of ["بْ", "بًا", "بَّ"]) expect(voiceOf(text)).toBeNull();

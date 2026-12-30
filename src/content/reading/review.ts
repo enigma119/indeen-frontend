@@ -7,7 +7,7 @@ import { reviewIntro } from "./lessons";
 import { lesson, word, type ReadingWord, type Stage } from "./stage";
 
 /** Un mot déjà lu dans une étape d'avant, avec son sens et son verset. */
-const known = (text: string): ReadingWord =>
+export const known = (text: string): ReadingWord =>
   [fathaStage, kasraStage, dammaStage]
     .flatMap(({ lessons }) =>
       lessons.flatMap(({ words, rereadings }) => [...words, ...rereadings]),
@@ -34,9 +34,11 @@ const orders: Vowel[][] = [
   ["u", "i", "a"],
 ];
 
-const mixed = neighbours.flatMap((ids, row) =>
-  ids.flatMap((id) => orders[row].map((vowel) => syllable(id, vowel))),
-);
+/** Les lettres voisines avec les trois voyelles, courtes ou longues. */
+export const mixedVowels = (write: (id: LetterId, vowel: Vowel) => string) =>
+  neighbours.flatMap((ids, row) =>
+    ids.flatMap((id) => orders[row].map((vowel) => write(id, vowel))),
+  );
 
 const denied = word("مَنَعَ", ["il a empêché", "he prevented"], 17, 94);
 const gathered = word(
@@ -66,7 +68,7 @@ export const reviewStage: Stage = {
   ]),
   lessons: [
     lesson(["Une voyelle change tout", "One vowel changes everything"], {
-      mixed,
+      mixed: mixedVowels(syllable),
       contrasts: [
         [known("لَكَ"), known("لَكِ")],
         [known("كَفَرَ"), known("كُفِرَ")],

@@ -1,4 +1,4 @@
-const MARKS = /[\u064B-\u0652]/g;
+const MARKS = /[\u064B-\u0652\u0670]/g;
 
 type Props = { text: string; className?: string };
 
