@@ -233,7 +233,7 @@ export const reviewIntro: LessonSection[] = [
   },
 ];
 
-const both = (short: string, long: string): Example[] =>
+const pairOf = (short: string, long: string): Example[] =>
   [short, long].map((text) => ({
     text,
     reading: readingOf(text),
@@ -255,7 +255,7 @@ export const longIntro: LessonSection[] = [
         "An Alif after the fatha: keep your mouth open and hold “ā”. The Alif carries no sign.",
       ],
     ),
-    examples: both("بَ", "بَا"),
+    examples: pairOf("بَ", "بَا"),
   },
   {
     id: "small-alif",
@@ -274,7 +274,7 @@ export const longIntro: LessonSection[] = [
       "Un Yâ sans signe après la kasra : on garde les lèvres étirées et on tient « î » deux temps.",
       "A Ya with no sign after the kasra: keep your lips stretched and hold “ī” for two beats.",
     ]),
-    examples: both("بِ", "بِي"),
+    examples: pairOf("بِ", "بِي"),
   },
   {
     id: "waw",
@@ -284,7 +284,56 @@ export const longIntro: LessonSection[] = [
       "Un Wâw sans signe après la damma : on garde les lèvres rondes et on tient « oû » deux temps.",
       "A Waw with no sign after the damma: keep your lips round and hold “ū” for two beats.",
     ]),
-    examples: both("بُ", "بُو"),
+    examples: pairOf("بُ", "بُو"),
+  },
+];
+
+export const tanwinIntro: LessonSection[] = [
+  {
+    id: "an",
+    title: pair(["La fatha doublée : « an »", "The doubled fatha: “an”"]),
+    glyph: signGlyph("ban"),
+    text: texts(
+      [
+        "À la fin d'un mot, la voyelle est parfois écrite deux fois. On la lit une seule fois, puis on ajoute « n ». C'est le tanwin.",
+        "At the end of a word, the vowel is sometimes written twice. You read it once, then add “n”. This is the tanwin.",
+      ],
+      [
+        "On entend bien le « n », comme dans « canne », pas comme dans « enfant ». L'Alif écrit après ne se lit pas.",
+        "The “n” is clear, as in “Anna”. The Alif written after it is not read.",
+      ],
+    ),
+    examples: pairOf("بَ", "بًا"),
+  },
+  {
+    id: "ta-marbuta",
+    title: pair(["Le tâ fermé : ة", "The closed ta: ة"]),
+    glyph: signGlyph("tan"),
+    text: texts([
+      "Cette lettre ne vient qu'à la fin d'un mot. Avec une voyelle ou un tanwin, elle se lit « t ». Elle n'a pas besoin d'Alif pour « an ».",
+      "This letter only comes at the end of a word. With a vowel or a tanwin, it reads “t”. It needs no Alif for “an”.",
+    ]),
+    examples: pairOf("تًا", "ةً"),
+  },
+  {
+    id: "in",
+    title: pair(["La kasra doublée : « in »", "The doubled kasra: “in”"]),
+    glyph: signGlyph("bin"),
+    text: texts([
+      "Deux petits traits sous la lettre. On dit « i », puis « n », comme dans « mine ».",
+      "Two small strokes below the letter. Say “i”, then “n”, as in “pin”.",
+    ]),
+    examples: pairOf("بِ", "بٍ"),
+  },
+  {
+    id: "un",
+    title: pair(["La damma doublée : « oun »", "The doubled damma: “un”"]),
+    glyph: signGlyph("bun"),
+    text: texts([
+      "Deux dammas au-dessus de la lettre, parfois attachées l'une à l'autre. On dit « ou », puis « n ».",
+      "Two dammas above the letter, sometimes joined together. Say “u” as in “put”, then “n”.",
+    ]),
+    examples: pairOf("بُ", "بٌ"),
   },
 ];
 

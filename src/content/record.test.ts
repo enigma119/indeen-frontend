@@ -16,7 +16,7 @@ it("le maître peut enregistrer les lettres, les syllabes et tous les mots", () 
   const items = recordItems("fr");
   const [letters, syllables, recorded, combinations] = items;
   expect(letters.items).toHaveLength(28);
-  expect(syllables.items).toHaveLength(168);
+  expect(syllables.items).toHaveLength(252);
   expect(new Set(recorded.items.map(({ id }) => id))).toEqual(
     new Set(words.map(({ text }) => voiceId(text))),
   );
@@ -43,5 +43,5 @@ it("chaque son des leçons a son fichier", () => {
   });
   expect(missing).toEqual([]);
   // Sans son enregistré, l'appareil prend le relais.
-  for (const text of ["بْ", "بًا", "بَّ"]) expect(voiceOf(text)).toBeNull();
+  for (const text of ["بْ", "بَّ"]) expect(voiceOf(text)).toBeNull();
 });

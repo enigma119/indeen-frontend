@@ -59,6 +59,9 @@ const SIGNS = {
   bii: "بِي",
   buu: "بُو",
   ban: "بًا",
+  tan: "ةً",
+  bin: "بٍ",
+  bun: "بٌ",
   bba: "بَّ",
 };
 

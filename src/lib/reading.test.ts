@@ -53,6 +53,24 @@ it("une voyelle longue se lit de la même façon, quelle que soit l'écriture", 
   expect(readingOf("هُوَ").fr).toBe("houwa");
 });
 
+it("le tanwin ajoute « n », quelle que soit la lettre qui le porte", () => {
+  const { lessons } = stages.find(({ id }) => id === "tanwin")!;
+  const signs = lessons.flatMap(({ lengths }) =>
+    lengths.map(([, sign]) => sign),
+  );
+  expect(new Set(signs).size).toBe(84);
+  expect(readingOf("نَارًا").fr).toBe("nâran");
+  expect(readingOf("هُدًى")).toEqual({ fr: "houdan", en: "hudan" });
+  expect(readingOf("ءَايَةً").fr).toBe("âyatan");
+  expect(readingOf("نُورٌ").fr).toBe("noûroun");
+  expect(plain("ةً")).toBe(plain("تًا"));
+});
+
+it("le piège du tanwin est d'oublier le « n »", () => {
+  const nar = buildTest("tanwin-1").find(({ text }) => text === "نَارًا");
+  expect(nar?.options.map(({ fr }) => fr)).toContain("nâra");
+});
+
 it("le piège d'une voyelle longue est de la lire trop vite", () => {
   const optionsOf = (id: string, asked: string) =>
     buildTest(id)

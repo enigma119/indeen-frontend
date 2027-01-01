@@ -1,13 +1,18 @@
 import type { Locale } from "@/i18n/config";
 import { buildPage } from "@/lib/reading";
 import { letters } from "./alphabet/letters";
-import { longSyllable, readingOf, syllable } from "./reading/helpers";
+import {
+  longSyllable,
+  readingOf,
+  syllable,
+  tanwinSyllable,
+} from "./reading/helpers";
 import { stages } from "./reading/stages";
 import { voiceId } from "./reading/voices";
 
 /** Tout ce que le maître peut enregistrer. La liste suit les leçons. */
 export function recordItems(locale: Locale) {
-  const syllables = [syllable, longSyllable].flatMap((write) =>
+  const syllables = [syllable, longSyllable, tanwinSyllable].flatMap((write) =>
     (["a", "i", "u"] as const).flatMap((vowel) =>
       letters.map(({ id }) => write(id, vowel)),
     ),

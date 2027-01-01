@@ -1,10 +1,12 @@
 import {
-  isStretched,
+  letterOf,
   plain,
   readingOf,
   shorten,
   startOf,
   syllablesOf,
+  vowelOf,
+  withOtherVowel,
 } from "@/content/reading/helpers";
 import type { ReadingWord } from "@/content/reading/stage";
 import { stages } from "@/content/reading/stages";
@@ -53,7 +55,7 @@ export const REVIEW_SIZE = 3;
 const course = stages.flatMap(({ id, lessons }) =>
   lessons.map((lesson, index) => ({ ...lesson, id: `${id}-${index + 1}` })),
 );
-/** Ce qu'une leçon apprend : de nouvelles lettres, ou leur voyelle longue. */
+/** Ce qu'une leçon apprend : de nouvelles lettres, leur voyelle longue ou leur tanwin. */
 const taughtIn = ({ newSyllables, lengths }: (typeof course)[number]) => [
   ...newSyllables,
   ...lengths.map(([, long]) => long),
@@ -73,36 +75,36 @@ export const knownDuring = (id: string) => [
   ...knownBefore(id),
 ];
 
-const VOWELS = "\u064E\u0650\u064F";
+const VOWELS = ["a", "i", "u"] as const;
 
 /** Les lectures qu'on fait quand on ne regarde pas bien le mot. */
 function misreadings(parts: string[], pool: string[]) {
-  // Une lettre seule : le piège, c'est l'autre longueur ou un autre signe.
+  // Une lettre seule : le piège, c'est la même voyelle écrite autrement, ou un autre signe.
   if (parts.length === 1) {
     const [part] = parts;
-    const twins = pool.filter((other) => other[0] === part[0]);
-    const sameLength = twins.filter(
-      (other) => isStretched(other) === isStretched(part),
-    );
     return [
-      ...twins.filter(
-        (other) => other !== part && shorten(other) === shorten(part),
+      ...pool.filter(
+        (other) =>
+          letterOf(other) === letterOf(part) &&
+          vowelOf(other) === vowelOf(part) &&
+          other !== part,
       ),
-      ...sameLength,
-      ...[...VOWELS].map((vowel) => part[0] + vowel),
+      ...VOWELS.map((vowel) => withOtherVowel(part, vowel)),
     ];
   }
   const last = parts.length - 1;
   const start = pool.indexOf(plain(parts[last])) + 1;
   const others = [...pool.slice(start), ...pool.slice(0, start)];
   return [
-    // Une voyelle longue lue trop vite.
+    // Une voyelle longue lue trop vite, ou un « n » oublié.
     ...parts.flatMap((part, index) =>
-      isStretched(part) ? [parts.with(index, shorten(part))] : [],
+      part === shorten(part) ? [] : [parts.with(index, shorten(part))],
     ),
     // La fatha à la place de la vraie voyelle.
     ...parts.flatMap((part, index) =>
-      part[1] === "\u064E" ? [] : [parts.with(index, `${part[0]}\u064E`)],
+      vowelOf(part) === "a"
+        ? []
+        : [parts.with(index, withOtherVowel(part, "a"))],
     ),
     // Les deux dernières lettres dans le mauvais sens.
     [...parts.slice(0, -2), parts[last], parts[last - 1]],
