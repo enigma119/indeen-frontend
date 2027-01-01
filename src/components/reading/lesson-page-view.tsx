@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import {
+  hasTanwin,
   isHeavy,
   isStretched,
   readingOf,
@@ -24,9 +25,11 @@ type PageMessages = {
   pairs: string;
   mixed: string;
   lengths: string;
+  tanwin: string;
   contrasts: string;
   contrastsHint: string;
   lengthsHint: string;
+  tanwinHint: string;
   build: string;
   buildHint: string;
   read: string;
@@ -69,8 +72,9 @@ const cellOf = (key: string, spoken: string, text = spoken): Cell => ({
 const isHeavySound = (text: string) =>
   syllablesOf(text).length === 1 && isHeavy(text);
 
-/** « كَانَ » a une voyelle longue, pas « كَتَبَ ». */
-const hasLongVowel = (text: string) => syllablesOf(text).some(isStretched);
+/** « كَانَ » a une voyelle longue, et « نَارٌ » un tanwin. */
+const withLongVowel = (text: string) => syllablesOf(text).some(isStretched);
+const withTanwin = (text: string) => syllablesOf(text).some(hasTanwin);
 
 /** Tailles de l'arabe : combinaisons et débuts de mots, puis lettres et mots. */
 const small = "text-3xl leading-[3.6rem] sm:text-4xl sm:leading-[4.4rem]";
@@ -111,6 +115,13 @@ export function LessonPageView({
     setSelected(cell);
     if (voiceOn) say(cell.spoken);
   };
+
+  const compared = page.contrasts.flat().map(({ text }) => text);
+  const contrastsHint = compared.some(withTanwin)
+    ? messages.tanwinHint
+    : compared.some(withLongVowel)
+      ? messages.lengthsHint
+      : messages.contrastsHint;
 
   // « dhoughou » ne tient pas dans une petite case sur un téléphone.
   const readingSize = (reading: string, size: string) =>
@@ -207,7 +218,13 @@ export function LessonPageView({
             {page.combinations.map(({ kind, columns, items }) => (
               <div key={kind} className="mt-3 first-of-type:mt-0">
                 <h3 className="mb-2 text-lg font-semibold text-lagoon">
-                  {messages[kind]}
+                  {
+                    messages[
+                      kind === "lengths" && items.some(withTanwin)
+                        ? "tanwin"
+                        : kind
+                    ]
+                  }
                 </h3>
                 <ul
                   dir="rtl"
@@ -240,11 +257,7 @@ export function LessonPageView({
           <Section
             id="contrasts"
             title={messages.contrasts}
-            hint={
-              page.contrasts.flat().some(({ text }) => hasLongVowel(text))
-                ? messages.lengthsHint
-                : messages.contrastsHint
-            }
+            hint={contrastsHint}
           >
             <ul dir="rtl" className="grid gap-3 sm:grid-cols-2">
               {page.contrasts.map((words) => (

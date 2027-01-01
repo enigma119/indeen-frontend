@@ -1,19 +1,27 @@
 import awaited from "./awaited.json";
-import { isStretched, letterOf, syllablesOf, vowelOf } from "./helpers";
+import {
+  hasTanwin,
+  isStretched,
+  letterOf,
+  syllablesOf,
+  vowelOf,
+} from "./helpers";
 
 /**
  * Un nom de fichier sans arabe : « كَتَبَ » devient « kaf-a_ta-a_ba-a », et une
- * voyelle longue est doublée, comme « kaf-aa_nun-a » pour « كَانَ ».
+ * voyelle longue est doublée, comme « kaf-aa_nun-a » pour « كَانَ ». Un tanwin
+ * ajoute « n », comme « nun-aa_ra-un » pour « نَارٌ ».
  */
 export const voiceId = (text: string) =>
   syllablesOf(text)
     .map((part) => {
       const vowel = vowelOf(part);
-      return `${letterOf(part).id}-${isStretched(part) ? vowel + vowel : vowel}`;
+      const end = isStretched(part) ? vowel : hasTanwin(part) ? "n" : "";
+      return `${letterOf(part).id}-${vowel}${end}`;
     })
     .join("_");
 
-/** Les voyelles courtes et longues ont un son enregistré, sauf ceux qu'on attend. */
+/** Les voyelles courtes, longues et le tanwin ont un son enregistré, sauf ceux qu'on attend. */
 export function voiceOf(text: string) {
   if (syllablesOf(text).join("") !== text) return null;
   const id = voiceId(text);

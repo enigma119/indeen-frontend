@@ -73,40 +73,68 @@ export const longSyllable = (id: LetterId, vowel: Vowel) =>
   (id === "alif" && vowel === "a" ? "ءَ" : syllable(id, vowel)) +
   stretched[vowel][0];
 
+/** La voyelle doublée, qui ajoute « n » à la fin d'un mot. */
+const doubled: Record<Vowel, string> = {
+  a: "\u064B",
+  i: "\u064D",
+  u: "\u064C",
+};
+
+/** Une lettre et son tanwin : « بًا », « بٍ », « بٌ ». */
+export const tanwinSyllable = (id: LetterId, vowel: Vowel) =>
+  (id === "alif" && vowel === "a" ? "ء" : syllable(id, vowel)[0]) +
+  doubled[vowel] +
+  (vowel === "a" ? "ا" : "");
+
 /**
- * Ce qui allonge une voyelle : un Alif, un petit Alif ou un Yâ sans points pour
- * « â », un Yâ, ou un Wâw, parfois suivi d'un Alif muet. Un Yâ ou un Wâw qui
- * porte sa propre voyelle n'allonge rien.
+ * Une lettre, sa voyelle et ce qui la suit. Une voyelle s'allonge avec un Alif,
+ * un petit Alif ou un Yâ sans points pour « â », un Yâ, ou un Wâw, parfois suivi
+ * d'un Alif muet. Un Yâ ou un Wâw qui porte sa propre voyelle n'allonge rien.
+ * Le tanwin « an » s'appuie souvent sur un Alif ou un Yâ sans points, muets.
  */
 const SYLLABLE =
-  /.(?:\u064E(?:ا|ى?\u0670)|\u0650ي(?![\u064B-\u0652])|\u064Fو(?:ا|(?![\u064B-\u0652]))|[\u064E-\u0650])/g;
+  /.(?:\u064E(?:ا|ى?\u0670)|\u0650ي(?![\u064B-\u0652])|\u064Fو(?:ا|(?![\u064B-\u0652]))|[\u064E-\u0650]|\u064B[اى]?|[\u064C\u064D])/g;
 
 /** « كَتَبَ » se découpe en « كَ », « تَ » et « بَ », et « كَانَ » en « كَا » et « نَ ». */
 export const syllablesOf = (text: string) => text.match(SYLLABLE) ?? [];
 
-/** Une lettre et sa voyelle sans ce qui l'allonge. */
-export const shorten = (syllable: string) => syllable.slice(0, 2);
+export const hasTanwin = (syllable: string) =>
+  Object.values(doubled).includes(syllable[1]);
 
-export const isStretched = (syllable: string) => syllable.length > 2;
+export const isStretched = (syllable: string) =>
+  !hasTanwin(syllable) && syllable.length > 2;
 
 export const vowelOf = (syllable: string) =>
-  (Object.keys(vowels) as Vowel[]).find(
-    (vowel) => vowels[vowel] === syllable[1],
+  (Object.keys(vowels) as Vowel[]).find((vowel) =>
+    [vowels[vowel], doubled[vowel]].includes(syllable[1]),
   )!;
 
-/** Le petit Alif et l'Alif muet s'écrivent autrement, mais se lisent pareil. */
+/** Une lettre et sa voyelle courte, sans ce qui l'allonge ni le « n ». */
+export const shorten = (syllable: string) =>
+  syllable[0] + vowels[vowelOf(syllable)];
+
+/** La même lettre avec une autre voyelle, de la même sorte. */
+export function withOtherVowel(syllable: string, vowel: Vowel) {
+  const letter = syllable[0];
+  if (hasTanwin(syllable)) {
+    return letter + doubled[vowel] + (vowel === "a" ? "ا" : "");
+  }
+  return (
+    letter + vowels[vowel] + (isStretched(syllable) ? stretched[vowel][0] : "")
+  );
+}
+
+/** Des sons écrits autrement, mais qui se lisent pareil, comme ةً et تًا. */
 export const plain = (syllable: string) =>
-  isStretched(syllable)
-    ? shorten(syllable) + stretched[vowelOf(syllable)][0]
-    : syllable;
+  withOtherVowel(syllable.replace("ة", "ت"), vowelOf(syllable));
 
 export function letterOf(text: string) {
-  const char = text[0].replace(/[أإء]/, "ا");
+  const char = text[0].replace(/[أإء]/, "ا").replace("ة", "ت");
   return letters.find((letter) => letter.char === char)!;
 }
 
 /** Le ر est épais avec la fatha ou la damma, fin avec la kasra. */
-const THICK_RA = /ر(?=[\u064E\u064F])/;
+const THICK_RA = /ر(?=[\u064B\u064C\u064E\u064F])/;
 
 /** Un son lourd : une lettre toujours lourde, ou le ر épais. */
 export const isHeavy = (syllable: string) =>
@@ -127,7 +155,8 @@ export const readingOf = (text: string) =>
         const vowel = vowelOf(part);
         return (
           consonants[letterOf(part).id] +
-          (isStretched(part) ? stretched[vowel][1] : vowel)
+          (isStretched(part) ? stretched[vowel][1] : vowel) +
+          (hasTanwin(part) ? "n" : "")
         );
       })
       .join("")
